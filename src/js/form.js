@@ -133,12 +133,12 @@ const needComp=()=>{if(!L.items[L.cur])newComp(tr('t2'))};
 const clearN=(vs,m)=>{const o=vs.flatMap(v=>recsOf(v.topic,v.text));if(!o.length)return;o.forEach(([i])=>put(i,null));commit();counts(true);
   toast(m,()=>{o.forEach(([i,v])=>put(i,{...v,n:v.n+(L.items[i]?.n||0)}));commit();counts(true)})};
 $('qc').addEventListener('click',()=>clearN(tallies(),tr('cad')));
-const setN=(k,x,n)=>{const id=tid(k,x);if(n>0)put(id,{kind:'tally',comp:L.cur,topic:k,text:x,n});else if(L.items[id])put(id,null)};
+/* adds to this browser's own count of a line. What it is short of when taking away comes off the other records */
+const addN=(k,x,by)=>{const id=tid(k,x);let n=(L.items[id]?.n||0)+by;if(n>0)return put(id,{kind:'tally',comp:L.cur,topic:k,text:x,n});if(L.items[id])put(id,null);
+  for(const[i,v]of recsOf(k,x)){if(!n)break;const m=Math.min(-n,v.n);put(i,v.n>m?{...v,n:v.n-m}:null);n+=m}};
 $('tops').addEventListener('click',e=>{
   const b=e.target.closest('button'),s=b?.dataset;if(!s?.do)return;const t=topics().find(t=>t.key===s.k2);
-  if(s.do==='inc'||s.do==='dec'){needComp();const n=L.items[tid(s.k2,s.x)]?.n||0,o=recsOf(s.k2,s.x)[0];
-    if(s.do==='inc'||n)setN(s.k2,s.x,n+(s.do==='inc'?1:-1));else if(o)put(o[0],o[1].n>1?{...o[1],n:o[1].n-1}:null);
-    commit();return counts(true)}
+  if(s.do==='inc'||s.do==='dec'){needComp();addN(s.k2,s.x,s.do==='inc'?1:-1);commit();return counts(true)}
   if(s.do==='clr')return clearN(tallies().filter(v=>v.topic===s.k2),tr('ctd',t.name));
   if(s.do==='rml'){const o=recsOf(s.k2,s.x),ls=t.lines;saveTopic(t,{lines:ls.filter(x=>x!==s.x)});o.forEach(([i])=>put(i,null));commit();counts(true);toast(tr('rmd'),()=>{saveTopic(t,{lines:ls});o.forEach(([i,v])=>put(i,v));commit();counts(true)})}
   if(s.do==='rmt'){if(tallies().some(v=>v.topic===s.k2)||incs().some(i=>i.topic===s.k2))return toast(tr('used'));saveTopic(t,{hidden:true});commit();counts(true);toast(tr('rmd'),()=>{saveTopic(t,{hidden:false});commit()})}
@@ -149,7 +149,7 @@ $('tops').addEventListener('change',e=>{const{tn,tc}=e.target.dataset,k=tn||tc;i
   if(!v||tc&&taken(v,k)){e.target.value=tn?t.name:t.code;return v&&toast(tr('dup'))}saveTopic(t,tn?{name:v}:{code:v});commit()});
 $('tops').addEventListener('submit',e=>{e.preventDefault();const f=e.target,[a,c]=f.querySelectorAll('input'),v=a.value.trim();if(!v)return a.focus();
   if(f.dataset.addl){const k=f.dataset.addl,t=topics().find(t=>t.key===k),x=[...t.lines,...tallies().filter(z=>z.topic===k).map(z=>z.text)].find(l=>l.toLowerCase()===v.toLowerCase())||v;
-    if(!ed)needComp();if(!t.lines.includes(x))saveTopic(t,{lines:[...t.lines,x]});if(!ed)setN(k,x,(L.items[tid(k,x)]?.n||0)+1);
+    if(!ed)needComp();if(!t.lines.includes(x))saveTopic(t,{lines:[...t.lines,x]});if(!ed)addN(k,x,1);
     a.value='';commit();counts(true);if(!ed)toast(`${x} (${sumOf(k,x)})`)}
   else{let code=c.value.trim()||v.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,3);if(taken(code)){if(c.value.trim())return toast(tr('dup'));let n=98;while(taken(code+String.fromCharCode(n)))n++;code+=String.fromCharCode(n)}
     const all=topics();saveTopic({key:uidgen(),name:v,code,lines:[],ord:all[all.length-1].ord+1,hidden:false});commit();counts(true)}

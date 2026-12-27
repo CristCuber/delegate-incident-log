@@ -83,9 +83,17 @@ test('only known records and fields are taken from a file', async () => {
   assert.deepEqual(good.regs, ['11e']);
 });
 
-/* A counted 3 and shared it. B restored that, so B has the competition under A's id, and counted 1 more while A counted 2 more */
-test('counts add up when the other Delegate began from my file', { todo: 'both write to the same record, so the newer one wins' }, async () => {
-  const p = open({ cur: 'c1', items: { c1: comp('Test Open'), 'n-c1-x': tally('c1', 'dist', 'Camera flash', 5, 30) } });
-  await p.app.restore(file({ c1: comp('Test Open'), 'n-c1-x': tally('c1', 'dist', 'Camera flash', 4, 20) }));
-  assert.deepEqual(p.counts(), { 'dist|Camera flash': 6 });
+/* The two go on under the same competition id, since the second began from the file of the first */
+test('counts add up when the other Delegate began from my file', async () => {
+  const send = p => file(p.saved().items, 'c1');
+  const a = open({ cur: 'c1', items: { c1: comp('Test Open') }, hash: '#count-1-s1-1-d33' }), b = open();
+  await b.app.restore(send(a));
+  b.follow('#count-1-s2-1-d31');
+  a.follow('#count-1-s1-2-d35');
+  await a.app.restore(send(b));
+  assert.deepEqual(a.counts(), { 'dist|Camera flash': 6 });
+  await b.app.restore(send(a));
+  assert.deepEqual(b.counts(), { 'dist|Camera flash': 6 });
+  await a.app.restore(send(b));
+  assert.deepEqual(a.counts(), { 'dist|Camera flash': 6 });
 });

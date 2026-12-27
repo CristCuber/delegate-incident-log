@@ -44,7 +44,7 @@ After the report is sent, Close moves a competition to the Closed group of the l
 
 After a change in `src/`, run `node build.mjs` and commit `index.html` with it. It needs Node.js and no packages. `node build.mjs --check` says whether `index.html` matches `src/`.
 
-`node --test` runs the tests in `test/`: the report text, restoring files, the links of the iPhone widget, and that `index.html` was built. They need no packages, no browser and no connection. A test marked `todo` shows a known problem that is not fixed yet; it does not make the run fail.
+`node --test` runs the tests in `test/`: the report text, restoring files, the links of the iPhone widget, and that `index.html` was built. They need no packages, no browser and no connection.
 
 To host it on GitHub Pages: Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 

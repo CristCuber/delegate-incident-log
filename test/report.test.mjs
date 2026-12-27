@@ -64,7 +64,7 @@ test('part of a name left in an incident for the WIC gives a warning', () => {
   assert.ok(!told('The competitor shouted.').includes('w1'));
 });
 
-test('a WCA ID in small letters is removed for the WIC too', { todo: 'only capital letters are matched' }, () => {
+test('a WCA ID in small letters is removed for the WIC too', () => {
   const p = log({ a: inc('c1', { ...ALEX, dest: 'fb', wic: true, what: 'See 2099exam01.' }) });
   assert.doesNotMatch(p.report(), /2099exam01/i);
 });
