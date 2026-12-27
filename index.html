@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding
 header>.in{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;min-height:44px}
 header h1{font-size:24px}
 #cb{display:flex;gap:14px;align-items:center;justify-content:space-between;flex:0 1 460px;text-align:start;border-color:#fff;color:var(--ink);line-height:1.3}
-#cbn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#cb .hint{flex:none;display:flex;gap:8px;align-items:center}
+#cbd{flex:none}#cbn{margin-inline-end:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#cb .hint{flex:none;display:flex;gap:8px;align-items:center}
 .dn{flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
 #sbad{font-size:14px;font-weight:600}#sbad:empty{display:none}
 .first #cb{display:none}.first :is(.cols,#bk){display:none!important}
@@ -139,13 +139,15 @@ h3{font:600 18px/1.3 Kanit,"Noto Sans Thai",sans-serif;margin:24px 0 8px}
 .item strong{display:block;margin-top:5px}
 .item p{white-space:pre-wrap;overflow-wrap:anywhere}
 .item .b{display:flex;gap:6px;margin-top:6px}
+/* the incident that was just edited */
+.hit{animation:hit 2.4s}@keyframes hit{0%,75%{--h:color-mix(in srgb,var(--yel) 24%,var(--bg));background:var(--h);box-shadow:0 0 0 6px var(--h);outline:2px solid var(--yel);outline-offset:6px}}
 .item .b button{font-size:14px}.item .del{margin-inline-start:auto}
 .empty{background:var(--fill);border-radius:6px;padding:20px;margin-top:14px}
 .rep{margin-top:48px}.right>#cbar{position:sticky;bottom:0;background:var(--bg);border-top:1.5px solid var(--line);padding:12px 0;margin-top:16px;z-index:2}.right>#cbar button{min-height:52px;font-size:18px}
 pre{margin:12px 0 0;background:var(--fill);border-radius:6px;padding:16px;font:14px/1.6 ui-monospace,Menlo,Consolas,"IBM Plex Sans Thai",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow-y:auto}
 .warn{color:var(--red);font-weight:500;margin-top:10px}
 .fld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
-.fld b{font-size:20px}
+.fld b{font-size:20px}#mailf .sh{grid-column:1/-1;margin-top:4px}
 a{color:var(--link)}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;display:flex;gap:14px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 32px)}
 #toast{pointer-events:none}
@@ -157,7 +159,7 @@ a{color:var(--link)}
 /* Phones: a form that folds what is used less. MQ in the script has the same width */
 @media(max-width:700px){
 header{padding-inline:16px}body:not(.first) header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#cb{flex:1 1 0}#cp{width:100vw;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0}
+#cb{flex:1 1 0}#cbd:not([hidden])+.hint [data-i]{display:none}#cp{width:100vw;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0}
 main{padding:14px 16px 48px;gap:36px}.tabs{margin:-14px -16px 14px}
 #fh.new{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #log fieldset,#log .row{margin-top:16px}#log .evf{margin-top:0!important}#log .row{gap:14px}
@@ -190,7 +192,7 @@ dialog #toast{bottom:0!important}
 footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:16px}
 </style></head><body>
 <header><div class="in"><h1 data-i="h1">Incident log</h1>
-<button type="button" id="cb" aria-haspopup="dialog"><span id="cbn"></span><span class="hint"><span data-i="cchg">Change</span><i class="dn" aria-hidden="true"></i></span></button><span id="sbad" role="status"></span>
+<button type="button" id="cb" aria-haspopup="dialog"><span id="cbn"></span><span class="tag" id="cbd" data-t="skip" data-i="cgr" hidden>Closed</span><span class="hint"><span data-i="cchg">Change</span><i class="dn" aria-hidden="true"></i></span></button><span id="sbad" role="status"></span>
 </div></header>
 <main><section class="in" id="hello" aria-labelledby="hlt" hidden><h2 id="hlt" data-i="hl">Pick a competition to start</h2><p class="hint" data-i="hlh">Your incidents are kept by competition.</p><div id="hslot"></div>
 <div class="hb"><button type="button" id="skp" data-i="skp">Log first, pick later</button><button type="button" id="hrs" data-i="bkr">Restore from a file</button></div></section>
@@ -446,6 +448,15 @@ const T={"h1":["บันทึก incident","Incident log"],
 "en1":["รายการค้าง ยังไม่ลงรายงาน","to finish, not in the report yet"],
 "en2":["ยังไม่ได้ใส่คำตัดสิน","without a decision"],
 "en3":["ยังต้องตามต่อ","need follow-up"],
+"en5":["บันทึกส่วนตัวที่ยังไม่ได้ส่ง","private notes not sent"],
+"w8":["บันทึกส่วนตัว {0} เรื่อง ยังไม่ได้ส่ง","Private notes not sent yet: {0}"],
+"f7":["ส่งแล้ว {0} เรื่อง","Sent: {0}"],
+"f8":["เปลี่ยนเป็นยังไม่ได้ส่งแล้ว {0} เรื่อง","Marked as not sent: {0}"],
+"snt":["ส่งแล้ว","Mark as sent"],
+"uns":["ยังไม่ได้ส่ง","Not sent"],
+"cpa":["คัดลอกอีกครั้ง","Copy again"],
+"t9w":["คัดลอกแล้ว แต่ยังมี {0} จุดต้องดู","Copied. Still to check: {0}"],
+"look":["ดู","Show"],
 "en4":["ยังไม่ได้สำรอง","not backed up"],
 "qh":["นับ common incident","Count common incidents"],
 "qn":["แตะที่บรรทัดเพื่อเพิ่ม 1 บรรทัดที่เป็น 0 จะไม่ขึ้นในรายงาน","Tap a line to add 1. Lines at 0 stay out of the report."],
@@ -613,17 +624,20 @@ function entry(no,i,full){
   const ind=/^\d/.test(no)?' '.repeat(no.length+1):'';
   return no+' '+parts.join('\n\n').split('\n').map((l,n)=>n&&l?ind+l:l).join('\n');
 }
+/* the ones for the WIC that were not marked as sent */
+const unsent=c=>incs(c).filter(i=>i.dest==='wic'&&!i.sent);
 function build(){
-  const all=incs(),fb=all.filter(i=>i.dest==='fb'),nt=all.filter(i=>i.dest==='note'),cm=all.filter(i=>i.dest==='common'),pv=all.filter(i=>i.dest==='wic'),no={};
+  const all=incs(),fb=all.filter(i=>i.dest==='fb'),nt=all.filter(i=>i.dest==='note'),cm=all.filter(i=>i.dest==='common'),pv=all.filter(i=>i.dest==='wic'),un=pv.filter(i=>!i.sent),no={};
   fb.forEach((i,n)=>no[i.id]=`A${n+1}`);nt.forEach((i,n)=>no[i.id]=`${n+1}`);
   const ts=topics(),ty=tallies(),known=new Set(ts.map(t=>t.key)),groups=[...ts,{key:'',name:'Other',code:'C',lines:[]}].map(t=>{
     const es=cm.filter(i=>t.key?i.topic===t.key:!known.has(i.topic)),tl=ty.filter(v=>t.key?v.topic===t.key:!known.has(v.topic)),ix=v=>{const n=t.lines.indexOf(v.text);return n<0?1e3:n};
     es.forEach((i,n)=>no[i.id]=t.code+(n+1));return{...t,es,tl:tl.sort((a,b)=>ix(a)-ix(b))}}).filter(g=>g.es.length||g.tl.length);
   const common=groups.map(g=>`#### ${g.name}\n\n`+[g.tl.map(v=>`- ${v.text} (${v.n})`).join('\n'),g.es.map(i=>line(no[i.id],i)).join('\n')].filter(Boolean).join('\n\n')).join('\n\n');
   const sec=a=>a.map(i=>entry(no[i.id]+'.',i)).join('\n\n')||'None.';
-  return{all,fb,nt,cm,pv,no,text:`### Incidents Requiring WRC/WIC Feedback\n\n${sec(fb)}\n\n### Noteworthy Incidents\n\n${sec(nt)}\n`+(common?`\n### Common Incidents\n\n${common}\n`:''),
+  return{all,fb,nt,cm,pv,un,no,text:`### Incidents Requiring WRC/WIC Feedback\n\n${sec(fb)}\n\n### Noteworthy Incidents\n\n${sec(nt)}\n`+(common?`\n### Common Incidents\n\n${common}\n`:''),
   wrc:fb.filter(i=>i.wrc).map(i=>no[i.id]).join(', '),wic:fb.filter(i=>i.wic).map(i=>no[i.id]).join(', '),
-  mail:()=>`Competition: ${L.items[L.cur]?.name||''}\n\n`+pv.map((i,n)=>entry(n+1+'.',i,true).replace(/\*\*/g,'')).join('\n\n')};
+  /* only what was not sent yet. When all were sent: all of them, to copy again */
+  mail:()=>`Competition: ${L.items[L.cur]?.name||''}\n\n`+(un.length?un:pv).map((i,n)=>entry(n+1+'.',i,true).replace(/\*\*/g,'')).join('\n\n')};
 }
 let B,tdo=false;
 const noAct=c=>incs(c).filter(i=>['note','fb'].includes(i.dest)&&!i.act.trim());
@@ -639,9 +653,11 @@ function paintTd(){
 }
 /* seen: the incidents for the WIC that were opened in the list. They start closed, since others may see the screen */
 const seen=new Set(),when=t=>new Date(t).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),fuT=()=>`<span style="color:var(--red);font-weight:600">${tr('fu')}</span>`;let seenC='';
+/* pos: how far each page was scrolled, in one column. from: w when an incident was opened from the box of what is left */
+let pos={},from='';
 function render(){
   const cs=comps();if(!L.items[L.cur]&&cs.length)L.cur=cs[0][0];
-  paintC(cs);if(seenC!==L.cur){seenC=L.cur;seen.clear()}
+  paintC(cs);if(seenC!==L.cur){seenC=L.cur;seen.clear();pos={};if($('toast').dataset.b==='look')$('toast').hidden=true}
   paintEv();
   if(wcaOf()!==pcur){pcur=wcaOf();getP()}
   B=build();const{all,no}=B,q=$('q').value.trim().toLowerCase();
@@ -653,7 +669,7 @@ function render(){
   const pp=new Map(all.map(i=>[i,ppl(i)])),his=i=>all.filter(j=>j!==i&&meet(pp.get(i),pp.get(j))).length;
   if(per)$('flt').insertAdjacentHTML('afterbegin',`<button data-nf aria-pressed="true" aria-label="${esc(tr('hx',per.name))}">${esc(per.name)} ×</button>`);
   const show=all.filter(i=>(!per||meet(per.p,pp.get(i)))&&(flt==='all'||(flt==='open'?i.open:i.dest===flt))&&(!q||[who(i),i.what,i.act,i.ask,i.regs.join(' '),place(i)].join(' ').toLowerCase().includes(q))).reverse();
-  $('items').innerHTML=!all.length?`<p class="empty">${tr('emp')}</p>`:show.map(i=>i.dest==='wic'&&!seen.has(i.id)?`<article class="item"><div class="m"><span class="tag" data-t="skip">${tr('priv')}</span><span>${esc(when(i.at))}</span>${i.open?fuT():''}</div><div class="b"><button data-see="${esc(i.id)}">${tr('see')}</button></div></article>`:`<article class="item"><div class="m"><span class="tag" data-t="${esc(i.dest)}">${esc((no[i.id]?no[i.id]+' ':'')+(i.dest==='common'&&topics().find(t=>t.key===i.topic)?.name||lx(DN[i.dest]||'')))}</span>${i.dest==='fb'?`<span>${[i.wrc&&'WRC',i.wic&&'WIC'].filter(Boolean).join(' + ')}</span>`:''}<span>${esc(when(i.at))}</span>${i.open?fuT():''}</div><strong>${esc([place(i),who(i)].filter(Boolean).join(' · '))||tr('noev')}</strong><p>${esc(i.what)}</p>${i.act?`<p class="hint">${tr('dc')}: ${esc(i.act)}</p>`:''}${i.regs.length?`<p class="hint">${tr('rg')}: ${esc(i.regs.join(', '))}</p>`:''}${canPic&&i.pics.length?`<div class="pics">${picH(i.pics)}</div>`:''}<div class="b"><button data-edit="${esc(i.id)}">${tr('edit')}</button>${his(i)?`<button data-his="${esc(i.id)}">${tr('hb',his(i))}</button>`:''}${i.open?`<button data-done="${esc(i.id)}">${tr('done')}</button>`:''}${i.dest==='wic'?`<button data-see="${esc(i.id)}">${tr('hide')}</button>`:''}<button class="del" data-del="${esc(i.id)}">${tr('del')}</button></div></article>`).join('')||`<p class="empty">${tr('nomatch')}</p>`;
+  $('items').innerHTML=!all.length?`<p class="empty">${tr('emp')}</p>`:show.map(i=>i.dest==='wic'&&!seen.has(i.id)?`<article class="item" data-id="${esc(i.id)}"><div class="m"><span class="tag" data-t="skip">${tr('priv')}</span><span>${esc(when(i.at))}</span>${i.open?fuT():''}</div><div class="b"><button data-see="${esc(i.id)}">${tr('see')}</button></div></article>`:`<article class="item" data-id="${esc(i.id)}"><div class="m"><span class="tag" data-t="${esc(i.dest)}">${esc((no[i.id]?no[i.id]+' ':'')+(i.dest==='common'&&topics().find(t=>t.key===i.topic)?.name||lx(DN[i.dest]||'')))}</span>${i.dest==='fb'?`<span>${[i.wrc&&'WRC',i.wic&&'WIC'].filter(Boolean).join(' + ')}</span>`:''}<span>${esc(when(i.at))}</span>${i.open?fuT():''}</div><strong>${esc([place(i),who(i)].filter(Boolean).join(' · '))||tr('noev')}</strong><p>${esc(i.what)}</p>${i.act?`<p class="hint">${tr('dc')}: ${esc(i.act)}</p>`:''}${i.regs.length?`<p class="hint">${tr('rg')}: ${esc(i.regs.join(', '))}</p>`:''}${canPic&&i.pics.length?`<div class="pics">${picH(i.pics)}</div>`:''}<div class="b"><button data-edit="${esc(i.id)}">${tr('edit')}</button>${his(i)?`<button data-his="${esc(i.id)}">${tr('hb',his(i))}</button>`:''}${i.open?`<button data-done="${esc(i.id)}">${tr('done')}</button>`:''}${i.dest==='wic'?`<button data-see="${esc(i.id)}">${tr('hide')}</button>`:''}<button class="del" data-del="${esc(i.id)}">${tr('del')}</button></div></article>`).join('')||`<p class="empty">${tr('nomatch')}</p>`;
   hydrate();paintH();
   $('oname').checked=L.opt.name;$('olink').checked=L.opt.link;$('otime').checked=L.opt.time;
   $('out').textContent=B.text;
@@ -663,11 +679,15 @@ function render(){
   const nd=noAct(),td=todos();
   for(const[k,a]of[['w1',lk],['w2',nf],['w4',em],['w6',nd],['w3',op],['w5',th]])if(a.length)W.push([tr(k,nos(a)),k,a[0].id]);
   if(td.length)W.push([tr('w7',td.length),'w7','']);
+  /* does not name the WIC: others may see the screen */
+  if(B.un.length&&!L.items[L.cur]?.done)W.push([tr('w8',B.un.length),'w8','']);
   $('warns').innerHTML=W.map(w=>`<button type="button" data-w="${w[1]}" data-i1="${esc(w[2])}"><span>${esc(w[0])}</span><i class="go2">${tr('op')}</i></button>`).join('');
   $('rn').hidden=!W.length;$('rn').textContent=W.length;paintBk();paintTd();
   $('trb').hidden=!th.length;if(!$('trp').hidden&&(!th.length||trC!==L.cur))trShow(false);
-  const f=(k,l,v)=>`<div class="fld"><div><span class="hint">${l}</span><br><b>${esc(v)}</b></div><div class="sh"><button data-copy="${k}">${tr('cp')}</button>${k==='mail'&&canShare?`<button data-share>${tr('shr')}</button>`:''}</div></div>`;
-  $('flds').innerHTML=(B.wrc?f('wrc',tr('f3'),B.wrc):'')+(B.wic?f('wic',tr('f4'),B.wic):'')+(B.pv.length?f('mail',tr('f5'),tr('f6',B.pv.length)):'');
+  const f=(k,l,v)=>`<div class="fld"><div><span class="hint">${l}</span><br><b>${esc(v)}</b></div><div class="sh"><button data-copy="${k}">${tr('cp')}</button></div></div>`;
+  const mail=()=>{const n=B.pv.length,u=B.un.length,x=(a,t,c)=>`<button type="button" ${a}${c||''}>${tr(t)}</button>`,sh=canShare?x('data-share','shr'):'';
+    return!n?'':`<div class="fld" id="mailf"><div>${u?`<span class="hint">${tr('f5')}</span><br><b>${tr('f6',u)}</b>${n>u?`<br><span class="hint">${tr('f7',n-u)}</span>`:''}`:`<b>${tr('f7',n)}</b>`}</div><div class="sh">${u?x('data-copy="mail"','cp')+sh+x('data-sent="1"','snt',' class="pri"'):x('data-copy="mail"','cpa')+sh+x('data-sent=""','uns')}</div></div>`};
+  $('flds').innerHTML=(B.wrc?f('wrc',tr('f3'),B.wrc):'')+(B.wic?f('wic',tr('f4'),B.wic):'')+mail();
   paintBar();
   topicChips();document.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topic===d.topic));counts();status();
 }
@@ -676,7 +696,7 @@ function render(){
 let per=null;
 const nk=n=>flat(ROMAN(n.trim())),meet=(a,b)=>a.some(x=>b.some(y=>x.wid.trim()&&y.wid.trim()?x.wid.trim()===y.wid.trim():!!x.name.trim()&&nk(x.name)===nk(y.name)));
 const sure=(a,b)=>a.some(x=>x.wid.trim()&&b.some(y=>x.wid.trim()===y.wid.trim()));
-const narrow=i=>{per={comp:L.cur,p:ppl(i),name:ppl(i).map(m=>m.name.trim()||m.wid.trim()).filter(Boolean).join(', ')};flt='all';$('q').value='';if(NQ.matches)tab='r';render();counts(true);$('list').scrollIntoView()};
+const narrow=i=>{per={comp:L.cur,p:ppl(i),name:ppl(i).map(m=>m.name.trim()||m.wid.trim()).filter(Boolean).join(', ')};flt='all';$('q').value='';if(NQ.matches){pos[tab]=scrollY;tab='r'}render();counts(true);$('list').scrollIntoView()};
 function paintH(){
   const me=ppl(d),h=me.some(m=>m.name.trim()||m.wid.trim())?incs().filter(i=>i.id!==d.id&&meet(me,ppl(i))).reverse():[],cut=t=>t.length>90?t.slice(0,90)+'…':t;
   $('hist').hidden=!h.length;
@@ -794,7 +814,12 @@ const topicChips=()=>{$('topc').innerHTML=topics().filter(t=>!t.hidden||t.key===
 let tab='f',ed=false;
 /* the report is a page of its own only in one column. With two it is always there, beside the form */
 const NQ=matchMedia('(max-width:959px)'),pageNow=()=>tab==='r'&&!NQ.matches?'f':tab;
-const goTab=t=>{tab=t;counts(true);if(NQ.matches)scrollTo(0,0)};
+/* back to where the page was. The tab that is already open goes to its top */
+const goTab=t=>{const y=t===tab?0:pos[t]||0;pos[tab]=scrollY;tab=t;counts(true);if(NQ.matches)scrollTo(0,y)};
+/* one column, after an edit: to the box it was opened from, or to the incident in the list */
+const back=id=>{if(!NQ.matches)return;if(tab!=='r'){tab='r';counts(true)}pos.f=0;
+  if(from==='w'&&$('warns').childElementCount)return $('warns').scrollIntoView();
+  const e=[...$('items').children].find(x=>x.dataset.id===id);if(!e)return $('list').scrollIntoView();e.scrollIntoView({block:'center'});e.classList.add('hit')};
 function sides(){$('cbar').parentElement!==(NQ.matches?$('list').parentElement:$('rh').parentElement)&&(NQ.matches?$('list').parentElement:$('rh').parentElement).append($('cbar'));counts(true)}
 function counts(force){
   const pg=pageNow();document.body.dataset.tab=pg;for(const k of['f','q','r'])$('tab'+k).setAttribute('aria-pressed',pg===k);$('log').hidden=pg!=='f';$('count').hidden=pg!=='q';$('qe').textContent=tr(ed?'qd':'qe');
@@ -972,7 +997,8 @@ addEventListener('hashchange',()=>fromWidget());
 /* soft: a message that goes away when the next incident is begun, and its Undo with it */
 let soft=false;
 const hush=()=>{if(soft){soft=false;$('toast').hidden=true;undo=null}};
-function toast(m,u,sf){(cp.open?cp:document.body).append($('toast'));clearTimeout(tt);undo=u||null;soft=!!sf;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,u?9000:3000)}
+/* lb: the text of the button, when it is not Undo */
+function toast(m,u,sf,lb){(cp.open?cp:document.body).append($('toast'));clearTimeout(tt);undo=u||null;soft=!!sf;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!u;$('toast').lastElementChild.textContent=tr(lb||'undo');$('toast').dataset.b=lb||'';$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,u?9000:3000)}
 /* a tap on the message puts it away: on phones it lies over the "Goes in" line */
 $('toast').addEventListener('click',e=>{if(!e.target.closest('button'))$('toast').hidden=true});
 $('toast').lastElementChild.addEventListener('click',()=>{const u=undo;$('toast').hidden=true;u?.()});
@@ -985,19 +1011,21 @@ $('save').addEventListener('click',()=>{
 /* puts the form into the log. later: as one to finish, out of the report until then */
 function store(later){
   needComp();
-  const prev=d,cur=L.cur,old=L.items[d.id],{id,when,todo,...v}=d,ed=!!old&&!old.todo,nid=old?id:uidgen();
+  const prev=d,cur=L.cur,old=L.items[d.id],{id,when,todo,sent,...v}=d,ed=!!old&&!old.todo,nid=old?id:uidgen();
   const at=old&&(!when||toInput(old.at)===when)?old.at:(when?new Date(when):new Date()).toISOString();
   put(nid,{...v,regs:[...d.regs],more:d.more.filter(m=>m.name.trim()||m.wid.trim()),kind:'inc',comp:old?old.comp:L.cur,at,...(later&&{todo:true})});
+  /* sent stays only while the text that was sent is the same */
+  const now=L.items[nid];if(old?.sent&&!later&&now.dest==='wic'&&entry('',{...blank(),...old},true)===entry('',{...blank(),...now},true))now.sent=true;
   /* keep event and round: the next incident is usually in the same round */
   d={...blank(),ev:old?'':d.ev,rd:old?'':d.rd};if(ed&&NQ.matches)tab='r';fill();commit();counts(true);
   const no=B.no[nid],name=v.dest==='common'&&topics().find(t=>t.key===v.topic)?.name||lx(DN[v.dest]||'');
-  toast(later?tr('t12'):ed?tr('t3'):tr('t13',name+(no?': '+no:'')),()=>{put(nid,old||null);d=prev;L.cur=cur;tab='f';fill();commit();counts(true)},true);
-  if(NQ.matches)$(ed?'list':'log').scrollIntoView();
+  toast(later?tr('t12'):ed?tr('t3'):tr('t13',name+(no?': '+no:'')),()=>{put(nid,old||null);d=prev;L.cur=cur;tab='f';fill();commit();counts(true);if(ed&&NQ.matches)$('log').scrollIntoView()},true);
+  if(ed)back(nid);else if(NQ.matches)$('log').scrollIntoView();
 }
-const clearForm=()=>{if(waitPic())return;const o=d;d=blank();fill();keep();render();toast(tr(o.id?'t5x':'t5'),()=>{d=o;if(o.id){tab='f';counts(true)}fill();keep();render()})};
+const clearForm=()=>{if(waitPic())return;const o=d;d=blank();fill();keep();render();toast(tr(o.id?'t5x':'t5'),()=>{d=o;if(o.id){tab='f';counts(true)}fill();keep();render();if(o.id&&NQ.matches)$('log').scrollIntoView()})};
 $('clear').addEventListener('click',clearForm);
 $('later').addEventListener('click',()=>{
-  if(d.id&&!d.todo){clearForm();if(NQ.matches){goTab('r');$('list').scrollIntoView()}return}
+  if(d.id&&!d.todo){const id=d.id;clearForm();return d.id||back(id)}
   if(begun()||d.id)return waitPic()||store(true);
   jAt=new Date();$('jt').value=L.jot||'';$('jw').textContent=[place(d),jAt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})].filter(Boolean).join(' · ');$('jot').showModal();$('jt').focus();
 });
@@ -1023,27 +1051,28 @@ $('list').addEventListener('click',e=>{
   if(s.done){put(s.done,{...L.items[s.done],open:false});if(d.id===s.done){d.open=false;paint()}commit()}
 });
 function editInc(id){
-  if(waitPic()||!L.items[id])return;const{kind,comp,at,upd,...v}=L.items[id],keepIt=!d.id&&begun(),prev=d;
+  if(waitPic()||!L.items[id])return;const{kind,comp,at,upd,...v}=L.items[id],keepIt=!d.id&&begun(),prev=d;from='';pos[tab]=scrollY;
   d={...blank(),...JSON.parse(JSON.stringify(v)),id,when:toInput(at)};tab='f';tdo=false;fill();keep();render();counts(true);$('log').scrollIntoView();
   if(keepIt)toast(tr('t7'),()=>{d=prev;fill();keep();render()});
 }
 $('warns').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset;if(!s)return;
   if(s.w==='w7'){tdo=true;goTab('f');paintTd();return $('todo').scrollIntoView()}
+  if(s.w==='w8')return $('mailf').scrollIntoView({block:'center'});
   if(s.w==='w5'){trShow(true);return $('trb').scrollIntoView()}
-  editInc(s.i1);if(s.w==='w6'&&d.id===s.i1)$('acts').scrollIntoView({block:'center'})});
+  editInc(s.i1);from='w';if(s.w==='w6'&&d.id===s.i1)$('acts').scrollIntoView({block:'center'})});
 $('q').addEventListener('input',render);
 /* My competitions: the list, with what can be done to each, and adding. In a dialog, or in the page while there is none (first). skip: log first, pick later. pm: the competition whose menu is open, and its step */
 const cp=$('cp');let skip=false,pm=null,wed=false,ch='';
 function paintC(cs=comps()){
   if(cs.length)skip=false;const first=!cs.length&&!skip,to=$(first?'hslot':'cslot');
-  document.body.classList.toggle('first',first);$('hello').hidden=!first;$('cbn').textContent=L.items[L.cur]?.name||tr('pick');
+  document.body.classList.toggle('first',first);$('hello').hidden=!first;$('cbn').textContent=L.items[L.cur]?.name||tr('pick');$('cbd').hidden=!L.items[L.cur]?.done;
   if($('cbox').parentElement!==to){if(first&&cp.open)cp.close();to.append($('cbox'))}
   if(pm&&!L.items[pm.id])pm=null;
   const b=(a,t,c)=>`<button type="button" data-ca="${a}"${c?` class="${c}"`:''}>${tr(t)}</button>`;
   const step=(id,c)=>{const n=every(id).length,m=tallies(id).reduce((a,v)=>a+v.n,0),u=unsaved(id),ph=picN(id);
     return pm.m==='ren'?`<form class="cm"><input aria-label="${tr('cn1')}" autocomplete="off" value="${esc(c.name)}"><button>${tr('ok')}</button>${b('no','cancel')}</form>`
     :pm.m==='del'?`<div class="cm" role="alertdialog" aria-labelledby="cask"><p id="cask">${esc(tr('dq',c.name)+' '+[n&&tr('dq1',n),m&&tr('dq2',m)].filter(Boolean).join(', '))}</p>${b('no','cancel')}${b('del2','cdel','dng')}</div>`
-    :pm.m==='end'?`<div class="cm" role="alertdialog" aria-labelledby="cask"><p id="cask">${esc(tr('eq',c.name))}</p><div class="ean">${[[todos(id).length,'en1'],[noAct(id).length,'en2'],[incs(id).filter(i=>i.open).length,'en3'],[u,'en4']].filter(x=>x[0]).map(x=>`<div><b>${x[0]}</b><span>${tr(x[1])}</span></div>`).join('')}</div>${ph?`<label class="chk"><input type="checkbox"><span>${tr('eq2',ph)}</span></label>`:''}${u?b('bk','ebk','pri')+b('end2','ecl'):b('end2','cend','pri')}${b('no','cancel')}</div>`
+    :pm.m==='end'?`<div class="cm" role="alertdialog" aria-labelledby="cask"><p id="cask">${esc(tr('eq',c.name))}</p><div class="ean">${[[todos(id).length,'en1'],[noAct(id).length,'en2'],[incs(id).filter(i=>i.open).length,'en3'],[unsent(id).length,'en5'],[u,'en4']].filter(x=>x[0]).map(x=>`<div><b>${x[0]}</b><span>${tr(x[1])}</span></div>`).join('')}</div>${ph?`<label class="chk"><input type="checkbox"><span>${tr('eq2',ph)}</span></label>`:''}${u?b('bk','ebk','pri')+b('end2','ecl'):b('end2','cend','pri')}${b('no','cancel')}</div>`
     :`<div class="cm">${b('ren','cren')}${b('end',c.done?'cre':'cend')}${b('del','cdel','del')}</div>`};
   const row=([id,c])=>`<div class="cr" data-c="${esc(id)}"><div class="crr"><button type="button" class="cn" data-ca="go"${id===L.cur?' aria-current="true"':''}>${esc(c.name)}<span class="hint">${tr('dq1',incs(id).length)}</span></button><button type="button" class="cd" data-ca="menu" aria-expanded="${pm?.id===id}" aria-label="${esc(tr('cmn',c.name))}">⋯</button></div>${pm?.id===id?step(id,c):''}</div>`;
   const shut=cs.filter(([,c])=>c.done),h=cs.filter(([,c])=>!c.done).map(row).join('')+(shut.length?`<h3>${tr('cgr')}</h3>`+shut.map(row).join(''):'');
@@ -1218,14 +1247,20 @@ const setEnd=(c,v,pics)=>{const cur=L.cur,was=[[c,L.items[c]],...(pics?every(c).
   const next=comps().find(([,o])=>!o.done);if(!v)L.cur=c;else if(c===cur&&next)L.cur=next[0];if(L.cur!==cur||L.items[d.id]?.comp===c){if(d.id){d=blank();fill()}}flt='all';commit();counts(true);cp.close();
   toast(tr(v?'ed1':'ed2',was[0][1].name),()=>{for(const[i,o]of was)if(L.items[i])put(i,o);L.cur=cur;commit();counts(true)})};
 for(const[k,i]of[['name','oname'],['link','olink'],['time','otime']])$(i).addEventListener('change',e=>{L.opt[k]=e.target.checked;keep();render()});
-async function copy(t){
-  try{await navigator.clipboard.writeText(t);return toast(tr('t9'))}catch{}
+/* left: the report was copied, so say how much in it still needs a look */
+async function copy(t,left){
+  const ok1=()=>{const n=left?$('warns').childElementCount:0;if(!n)return toast(tr('t9'));
+    toast(tr('t9w',n),()=>{if(NQ.matches&&tab!=='r')goTab('r');$('warns').scrollIntoView();$('warns').querySelector('button')?.focus({preventScroll:true})},false,'look')};
+  try{await navigator.clipboard.writeText(t);return ok1()}catch{}
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();
-  if(ok)return toast(tr('t9'));
+  if(ok)return ok1();
   $('out').textContent=t;const r=document.createRange();r.selectNodeContents($('out'));getSelection().removeAllRanges();getSelection().addRange(r);$('out').focus();toast(tr('t10'));
 }
-$('copy').addEventListener('click',()=>copy(B.text));
-$('flds').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.copy;if(k)copy(k==='mail'?B.mail():B[k]);if(e.target.closest('[data-share]'))shareText(B.mail())});
+$('copy').addEventListener('click',()=>copy(B.text,true));
+$('flds').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.copy;if(k)copy(k==='mail'?B.mail():B[k]);if(e.target.closest('[data-share]'))shareText(B.mail());
+  const m=e.target.closest('[data-sent]');if(!m)return;const v=!!m.dataset.sent,was=(v?B.un:B.pv).map(i=>[i.id,L.items[i.id]]);
+  for(const[i,{sent,...o}]of was)put(i,v?{...o,sent:true}:o);commit();$('flds').querySelector('[data-sent]')?.focus({preventScroll:true});
+  toast(tr(v?'f7':'f8',was.length),()=>{for(const[i,o]of was)if(L.items[i])put(i,o);commit()})});
 /* share: the phone's own sheet. Closing it is not an error; when it cannot open, the text is copied instead */
 const shareText=t=>navigator.share({text:t}).catch(e=>{if(e?.name!=='AbortError')copy(t)});
 $('shr').hidden=!canShare;$('shr').addEventListener('click',()=>shareText(B.text));
@@ -1261,7 +1296,7 @@ const str=(v,n=2e4)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(
 const iso=v=>{const t=new Date(typeof v==='string'?v:NaN);return isNaN(t)?new Date().toISOString():t.toISOString()};
 const clean={
   comp:v=>({name:str(v.name,300)||tr('t2'),at:iso(v.at),...(v.done===true&&{done:true}),...(/^\w{1,100}$/.test(str(v.wca))&&{wca:v.wca,evs:evIds(v.evs)})}),
-  inc:v=>({...Object.fromEntries(['ev','rd','att','name','wid','grp','what','act','dest','ask','topic'].map(k=>[k,str(v[k])])),dest:Object.hasOwn(DN,v.dest)?v.dest:'note',regs:list(v.regs).filter(x=>typeof x==='string').map(x=>x.slice(0,40)),wrc:!!v.wrc,wic:!!v.wic,open:!!v.open,...(v.todo===true&&{todo:true}),pics:list(v.pics).filter(isId).slice(0,PMAX),more:list(v.more).map(m=>({name:str(m?.name,300),wid:str(m?.wid,20),att:str(m?.att,20)})),comp:v.comp,at:iso(v.at)}),
+  inc:v=>({...Object.fromEntries(['ev','rd','att','name','wid','grp','what','act','dest','ask','topic'].map(k=>[k,str(v[k])])),dest:Object.hasOwn(DN,v.dest)?v.dest:'note',regs:list(v.regs).filter(x=>typeof x==='string').map(x=>x.slice(0,40)),wrc:!!v.wrc,wic:!!v.wic,open:!!v.open,...(v.todo===true&&{todo:true}),...(v.sent===true&&v.dest==='wic'&&{sent:true}),pics:list(v.pics).filter(isId).slice(0,PMAX),more:list(v.more).map(m=>({name:str(m?.name,300),wid:str(m?.wid,20),att:str(m?.att,20)})),comp:v.comp,at:iso(v.at)}),
   tally:v=>num(v.n)&&str(v.text)&&isId(v.topic)?{comp:v.comp,topic:v.topic,text:str(v.text,500),n:num(v.n)}:null,
   topic:(v,id)=>isId(v.key)&&id==='topic-'+v.key?{v:num(v.v),key:v.key,name:str(v.name,200)||v.key,code:str(v.code,5)||'C',lines:list(v.lines).filter(x=>typeof x==='string'&&x).map(x=>x.slice(0,500)),ord:Number.isFinite(v.ord)?v.ord:99,hidden:!!v.hidden}:null,
   widget:v=>({comp:v.comp,seq:num(v.seq),counts:Object.fromEntries(Object.entries(v.counts||{}).filter(([k,n])=>k.includes('|')&&num(n)).map(([k,n])=>[k,num(n)])),clr:Object.fromEntries(Object.entries(v.clr||{}).filter(([k,n])=>isId(k)&&num(n)).map(([k,n])=>[k,num(n)]))})};
