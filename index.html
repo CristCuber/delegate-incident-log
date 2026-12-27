@@ -180,7 +180,7 @@ main{padding:14px 16px 48px;gap:36px}.tabs{margin:-14px -16px 14px}
 footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:16px}
 </style></head><body>
 <header><div class="in">
-<div class="top"><h1 data-i="h1">Incident log</h1><span class="tr"><span id="sync" role="status">Connecting…</span><span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></span></span></div>
+<div class="top"><h1 data-i="h1">Incident log</h1><span class="tr"><span id="sync" role="status">Kept in this browser only</span><span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></span></span></div>
 <div class="comp" id="cview"><select id="comp" aria-label="Competition" data-a="comp"></select><button type="button" id="hm" aria-label="Menu" data-a="hm" aria-expanded="false">⋯</button><button id="cadd" data-i="cadd">Add</button><button id="cren" data-i="cren">Rename</button><button id="cend" data-i="cend">Close</button><button id="cdel" data-i="cdel">Delete</button></div>
 <form class="comp" id="cform" hidden><input id="cname" aria-label="Competition name" data-a="cn1" placeholder="Competition name" data-p="cn2" autocomplete="off"><button class="go" data-i="ok">Save</button><button type="button" id="ccancel" data-i="cancel">Cancel</button></form>
 <div class="comp" id="cask" role="alertdialog" aria-labelledby="caskt" hidden><p id="caskt"></p><button type="button" id="cno" data-i="cancel">Cancel</button><button type="button" class="dng" id="cyes" data-i="cdel">Delete</button></div>
@@ -349,13 +349,9 @@ const T={"h1":["บันทึก incident","Incident log"],
 "f2":["ฉบับ 1 เมษายน 2026 หน้านี้ไม่ใช่เครื่องมือทางการของ WCA","version of April 1, 2026. This is not an official WCA tool."],
 "undo":["เลิกทำ","Undo"],
 "none":["ไม่ระบุ","None"],
-"s1":["พื้นที่เก็บเต็ม ยังอยู่ในเครื่องนี้","Storage full, kept on this device"],
-"s2":["บันทึกในบัญชีแล้ว","Saved to your account"],
 "s3":["ยังไม่ได้บันทึกถาวร คัดลอกรายงานเก็บไว้ก่อน","Not saved permanently, copy the report to keep it"],
 "s4":["เก็บในเบราว์เซอร์นี้เท่านั้น","Kept in this browser only"],
 "soff":["ใช้ออฟไลน์ได้","Works offline"],
-"s5":["อยู่ในเครื่องแล้ว รอซิงก์","On this device, waiting to sync"],
-"s6":["กำลังเชื่อมต่อ…","Connecting…"],
 "all":["ทั้งหมด","All"],
 "fu":["ต้องตามต่อ","Follow-up"],
 "n":["{0} รายการ","{0} logged"],
@@ -448,7 +444,7 @@ const T={"h1":["บันทึก incident","Incident log"],
 "bkn":["ยังไม่เคยสำรองข้อมูล", "No backup yet"],
 "bke":["ยังไม่มีข้อมูลให้สำรอง", "Nothing to back up yet"],
 "bkd":["สร้างไฟล์สำรองแล้ว", "Backup file created"],
-"bkx":["บันทึกไฟล์ที่นี่ไม่ได้ ลองเปิดหน้านี้ในเบราว์เซอร์", "Could not save the file here. Try this page in a browser"],
+"bkx":["สร้างไฟล์ไม่ได้ ลองอีกครั้ง", "Could not make the file. Try again"],
 "bkb":["ไฟล์นี้ไม่ใช่ไฟล์สำรองของหน้านี้", "This is not a backup file from this page"],
 "bk0":["ข้อมูลในไฟล์มีอยู่ครบแล้ว", "Everything in the file is already here"],
 "bk1":["กู้คืนแล้ว {0} รายการ", "Restored {0} records"],
@@ -526,14 +522,13 @@ const TOP=[
 const PT={1:'timer',2:'dist',3:'judge'};
 const uidgen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const KEY='wca-incident-log';
-const fresh=()=>({uid:null,items:{},dirty:{},cur:'',draft:null,opt:{name:true,link:true,time:false}});
-let L=fresh(),lsOK=true,d=blank(),flt='all',R=[],RT={},col=null,phase='wait',busy=false,rev=0,undo=null,tt,cmode='',retry,offl=false;
-const pushed={};
-const load=k=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&v.items?{...fresh(),...v,opt:{...fresh().opt,...v.opt}}:null}catch{return null}};
+const fresh=()=>({items:{},cur:'',draft:null,opt:{name:true,link:true,time:false}});
+let L=fresh(),lsOK=true,d=blank(),flt='all',R=[],RT={},undo=null,tt,cmode='',offl=false;
+const load=k=>{try{const v=JSON.parse(localStorage.getItem(k));if(!v?.items)return null;delete v.uid;delete v.dirty;return{...fresh(),...v,opt:{...fresh().opt,...v.opt}}}catch{return null}};
 let raw='',shFile=null;
 const keep=()=>{L.draft=d;shFile=null;const s=JSON.stringify(L);try{localStorage.setItem(KEY,s);raw=s;lsOK=true}catch{lsOK=false}};
 /* The widget can open a new tab each time. A tab that comes back takes what another tab has saved since, or its next save would write over it */
-const catchUp=()=>{let s;try{s=localStorage.getItem(KEY)}catch{}if(!started||!s||s===raw||!lsOK)return;const v=load(KEY);if(!v||(v.uid||null)!==(L.uid||null))return;raw=s;L=v;d={...blank(),...L.draft};fill();render();counts(true)};
+const catchUp=()=>{let s;try{s=localStorage.getItem(KEY)}catch{}if(!s||s===raw||!lsOK)return;const v=load(KEY);if(!v)return;raw=s;L=v;d={...blank(),...L.draft};fill();render();counts(true)};
 for(const e of['storage','focus','pageshow'])addEventListener(e,()=>catchUp());
 document.addEventListener('visibilitychange',()=>document.hidden||catchUp());
 
@@ -557,44 +552,15 @@ const recsOf=(k,x)=>raws().filter(([,v])=>v.topic===k&&v.text===x),sumOf=(k,x)=>
 const tid=(k,x)=>{let a=5381,b=52711;for(const c of k+'|'+x){const n=c.codePointAt(0);a=Math.imul(a,33)^n;b=Math.imul(b,31)+n|0}return'n-'+L.cur+'-'+(a>>>0).toString(36)+(b>>>0).toString(36)};
 const saveTopic=(t,ch)=>{const{key,name,code,lines,ord,hidden}={...t,...ch};put('topic-'+key,{kind:'topic',v:2,key,name,code,lines,ord,hidden})};
 
-/* saving: this browser first, then the account's private store */
-const put=(id,v)=>{if(v)L.items[id]={...v,upd:Date.now()};else delete L.items[id];L.dirty[id]=++rev+':'+Date.now()};
-const commit=()=>{keep();render();flush();askKeep()};
+/* saving, in this browser */
+const put=(id,v)=>{if(v)L.items[id]={...v,upd:Date.now()};else delete L.items[id]};
+const commit=()=>{keep();render();askKeep()};
 /* asks the browser not to clear this site's data by itself. It may say no */
-let asked=!!window.claude;
+let asked=false;
 async function askKeep(){if(asked)return;asked=true;try{if(!await navigator.storage.persisted())await navigator.storage.persist()}catch{}}
-async function flush(){
-  if(!col||busy)return;busy=true;clearTimeout(retry);
-  try{for(let id;(id=Object.keys(L.dirty)[0]);){
-    const mark=L.dirty[id],v=L.items[id];
-    if(v)await col.doc(id).set(JSON.parse(JSON.stringify(v)));else await col.doc(id).delete();
-    pushed[id]=Date.now();if(L.dirty[id]===mark)delete L.dirty[id];keep();
-  }phase='ok'}
-  catch(e){phase=['invalid_argument','revoked','not_granted'].includes(e?.code)?'local':e?.code==='quota_exceeded'?'full':'late';if(phase==='late')retry=setTimeout(flush,15000)}
-  busy=false;status();
-}
 function status(){
-  HD.classList.toggle('bad',phase==='full'||!lsOK);
-  const n=Object.keys(L.dirty).length;
-  $('sync').textContent=phase==='full'?tr('s1'):phase==='ok'&&!n?tr('s2'):!lsOK?tr('s3'):phase==='local'?tr('s4'):phase==='late'||n&&phase==='ok'?tr('s5'):tr('s6');if(offl)$('sync').textContent+=' · '+tr('soff');
-}
-function merge(snap){
-  if(snap.metadata.fromCache)return;
-  const seen={};let ch=false;
-  for(const s of snap.docs){seen[s.id]=1;if(L.dirty[s.id])continue;const v=s.data(),o=L.items[s.id];if(!o&&Date.now()-(pushed[s.id]||0)<1e4)continue;if(!o||(v.upd||0)>(o.upd||0)){L.items[s.id]=JSON.parse(JSON.stringify(v));ch=true}}
-  for(const id in L.items)if(!seen[id]&&!L.dirty[id]&&Date.now()-(pushed[id]||0)>1e4){delete L.items[id];ch=true}
-  if(phase!=='full')phase='ok';if(ch){keep();render()}else status();flush();if(!ready){ready=true;fromWidget()}
-}
-async function connect(){
-  const slow=setTimeout(()=>{if(phase==='wait'){phase='late';status()}},10000);
-  try{
-    const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
-    const id=db&&user&&await user.id();
-    if(!id)return alone();
-    if(L.uid&&L.uid!==id){try{localStorage.setItem(KEY+':'+L.uid,JSON.stringify(L))}catch{}L=load(KEY+':'+id)||fresh();d=L.draft||blank();fill();render()}
-    L.uid=id;keep();col=db.collection('data/users/'+id);
-    col.onSnapshot(s=>{clearTimeout(slow);merge(s)},()=>alone());
-  }catch{alone()}
+  HD.classList.toggle('bad',!lsOK);
+  $('sync').textContent=tr(lsOK?'s4':'s3')+(offl?' · '+tr('soff'):'');
 }
 
 /* report */
@@ -653,7 +619,7 @@ function render(){
   if(!cs.length&&!cmode){cmode='first';$('cname').value='';$('wme').value=L.opt.me||''}
   if(cs.length&&cmode==='first'&&document.activeElement!==$('cname'))cmode='';
   $('cview').hidden=!!cmode;HD.classList.toggle('one',cmode!=='first');$('cform').hidden=!cmode||['del','end'].includes(cmode);$('eask').hidden=cmode!=='end';if(cmode==='end')paintEnd();$('cask').hidden=cmode!=='del';if(cmode==='del')paintAsk();$('ccancel').hidden=!cs.length;
-  $('wbox').hidden=!canWca||!['add','first'].includes(cmode);if(!$('wbox').hidden)paintW();
+  $('wbox').hidden=!['add','first'].includes(cmode);if(!$('wbox').hidden)paintW();
   paintEv();
   if(wcaOf()!==pcur){pcur=wcaOf();getP()}
   B=build();const{all,no}=B,q=$('q').value.trim().toLowerCase();
@@ -695,8 +661,8 @@ function paintH(){
   /* what was sent to the WIC privately is not shown here: others may see the screen */
   $('hist').innerHTML=h.length?`<b>${tr('h1n',h.length)}</b>${h.some(i=>i.dest!=='wic'&&i.act.includes('Warning given.')&&sure(me,ppl(i)))?` <b style="color:var(--red)">${tr('hw')}</b>`:''}`+h.slice(0,3).map(i=>`<p>${esc(i.dest==='wic'?lx(DN.wic):[place(i),cut([i.what.trim(),i.act.trim()].filter(Boolean).join(' → '))].filter(Boolean).join(': ')||lx(DN[i.dest]))}${sure(me,ppl(i))?'':` <span class="hint">(${tr('hnm')})</span>`}</p>`).join('')+`<button type="button" id="hgo">${tr('hall')}</button>`:'';
 }
-/* Photos: made smaller, which also drops the place and time stored in the file, then kept in IndexedDB as id (photo) and t/id (thumbnail). An incident has only the ids. Off inside Claude, where only the text goes to the account */
-const PMAX=6,canPic=!window.claude&&!!window.indexedDB,canShare=!window.claude&&!!navigator.share,PU=new Map();let pdb,pwork=0,pshow='';
+/* Photos: made smaller, which also drops the place and time stored in the file, then kept in IndexedDB as id (photo) and t/id (thumbnail). An incident has only the ids */
+const PMAX=6,canPic=!!window.indexedDB,canShare=!!navigator.share,PU=new Map();let pdb,pwork=0,pshow='';
 const idb=()=>pdb??=new Promise((ok,no)=>{const q=indexedDB.open(KEY+'-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 /* iPhones can drop the connection while the page is in the background: open it again once */
 async function pdo(mode,f,again){
@@ -962,12 +928,11 @@ $('rq').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';hi
 
 /* Counts that the iPhone widget puts at the end of its link: #count-1-<session>-<number of the last tap>-<topic a-e, line, count>...-z<topic><times it was cleared>...
    The widget sends its whole count each time. The page keeps what it has had from a session and adds only the difference, so opening a link twice adds nothing. A topic cleared in the widget starts anew: what the page already has of it stays. Lines go by their place in TOP: add new ones at the end. */
-let ready=false;
 function fromWidget(to){
   if(location.hash==='#new-incident'&&!to){tab='f';counts(true);return $('log').scrollIntoView()}
   if(location.hash==='#quick-count'&&!to){tab='q';return counts(true)}
   const m=/^#count-1-([a-z0-9]{1,20})-([a-z0-9]{1,8})((?:-[a-e][0-9a-z][0-9a-z]{1,2})*)((?:-z[a-e][0-9a-z]{1,3})*)$/.exec(location.hash);if(!m)return;
-  tab='q';counts(true);if(!ready)return;
+  tab='q';counts(true);
   const id='w-'+m[1],seq=parseInt(m[2],36),rec=L.items[id],old=rec&&L.items[rec.comp]?rec:null,now={},clr={};
   for(const x of m[4].split('-').slice(1))clr[TOP['abcde'.indexOf(x[1])][0]]=parseInt(x.slice(2),36);
   for(const x of m[3].split('-').slice(1)){const t=TOP['abcde'.indexOf(x[0])],text=[...t[3],...t[4]][parseInt(x[1],36)],n=parseInt(x.slice(2),36);if(text&&n<1000)now[t[0]+'|'+text]=n}
@@ -983,7 +948,6 @@ function fromWidget(to){
 }
 $('wbar').addEventListener('click',e=>{const w=e.target.closest('button')?.dataset.w;if(w)fromWidget(w)});
 addEventListener('hashchange',()=>fromWidget());
-const alone=()=>{phase='local';ready=true;status();fromWidget()};
 /* soft: a message that goes away when the next incident is begun, and its Undo with it */
 let soft=false;
 const hush=()=>{if(soft){soft=false;$('toast').hidden=true;undo=null}};
@@ -1049,13 +1013,13 @@ $('warns').addEventListener('click',e=>{const s=e.target.closest('button')?.data
 $('q').addEventListener('input',render);
 $('comp').addEventListener('change',e=>{L.cur=e.target.value;if(d.id){d=blank();fill()}flt='all';keep();render()});
 $('cadd').addEventListener('click',()=>{cmode='add';$('cname').value='';$('wme').value=L.opt.me||'';W=null;render();
-  if(canWca&&L.opt.me){$('wform').querySelector('button').focus();getW()}else $('cname').focus()});
+  if(L.opt.me){$('wform').querySelector('button').focus();getW()}else $('cname').focus()});
 $('cren').addEventListener('click',()=>{cmode='ren';$('cname').value=L.items[L.cur]?.name||'';render();$('cname').focus()});
 $('ccancel').addEventListener('click',()=>{cmode='';render()});
 $('cform').addEventListener('submit',e=>{e.preventDefault();const n=$('cname').value.trim();if(!n)return $('cname').focus();
   if(cmode==='ren'&&L.items[L.cur]){put(L.cur,{...L.items[L.cur],name:n});cmode=''}else{newComp(n);if(d.id){d=blank();fill()}flt='all'}commit()});
-/* A Delegate's announced competitions, from the public WCA API: no sign-in. Pages inside Claude cannot reach other sites */
-const canWca=!window.claude,WAPI='https://www.worldcubeassociation.org/api/v0/competitions?include_cancelled=false&';
+/* A Delegate's announced competitions, from the public WCA API: no sign-in */
+const WAPI='https://www.worldcubeassociation.org/api/v0/competitions?include_cancelled=false&';
 let W=null,wn=0,wh='';
 const wday=c=>{const f=new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),a=new Date(c.from),b=new Date(c.to);return c.from===c.to?f.format(a):f.formatRange(a,b)};
 /* the same competition may have been typed in by hand before */
@@ -1101,7 +1065,7 @@ const groupOf=()=>{const c=P[wcaOf()],n=d.rd==='f'?roundsOf(d.ev).length:+d.rd,n
 const autoGrp=()=>{if(d.grp&&d.grp!==grpAuto)return;$('grp').value=d.grp=grpAuto=groupOf()};
 const wcaOf=()=>L.items[L.cur]?.wca||'',loadP=()=>{try{P=JSON.parse(localStorage.getItem(PKEY))||{}}catch{}};
 function paintP(){
-  const c=wcaOf(),l=P[c],bar=$('pst');bar.hidden=!canWca||!c;
+  const c=wcaOf(),l=P[c],bar=$('pst');bar.hidden=!c;
   bar.firstElementChild.textContent=pbusy===c?tr('pl0'):l?.p?(l.p.length?tr('pl1',l.p.length)+(Object.keys(l.g||{}).length?' '+tr('plg'):'')+' · '+new Date(l.at).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('pl2')):perr===c?tr('plx'):'';
   $('prel').hidden=pbusy===c;
 }
@@ -1111,7 +1075,7 @@ const putP=(c,x)=>{loadP();const used=new Set(comps().map(([,v])=>v.wca));used.a
 /* rounds, then groups. Only the full competition file, over 1 MB for a big one and slow, says who is in which group: it is loaded only when the schedule has groups */
 const xbusy=new Set();
 async function getX(c,force){
-  if(!canWca||!c||xbusy.has(c)||!force&&Date.now()-(P[c]?.xat||0)<432e5)return;
+  if(!c||xbusy.has(c)||!force&&Date.now()-(P[c]?.xat||0)<432e5)return;
   xbusy.add(c);
   const get=async(q,ms)=>{const r=await fetch('https://www.worldcubeassociation.org/api/v0/competitions/'+c+'/'+q,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(ms)});if(!r.ok)throw 0;return r.json()};
   const kids=s=>(s?.venues||[]).flatMap(v=>v.rooms||[]).flatMap(r=>r.activities||[]).flatMap(a=>a.childActivities||[]);
@@ -1130,7 +1094,7 @@ async function getX(c,force){
 }
 async function getP(force){
   const c=wcaOf();closeP();loadP();getX(c,force);
-  if(!canWca||!c||pbusy===c||!force&&Date.now()-(P[c]?.at||0)<432e5)return paintP();
+  if(!c||pbusy===c||!force&&Date.now()-(P[c]?.at||0)<432e5)return paintP();
   pbusy=c;perr='';paintP();
   try{
     const r=await fetch('https://www.worldcubeassociation.org/api/v1/competitions/'+c+'/registrations',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
@@ -1223,23 +1187,19 @@ $('shc').addEventListener('click',async()=>{
   const base=APP+'-'+(str(L.items[L.cur].wca)||toInput(new Date()).slice(0,10));let f=shFile,gone=0;
   if(!f){const cur=L.cur,k=await packPics(items);gone=k.gone;f=new File([JSON.stringify({app:APP,v:1,at:new Date().toISOString(),cur,items,photos:k.photos})],base+'.txt',{type:'text/plain'})}
   if(gone)toast(tr('phb',gone));
-  if(window.claude?.use){try{const s=await saver;if(!s)throw 0;await s.save({filename:base+'.json',data:await f.text()});toast(tr('bkd'))}catch(e){if(!['declined','rate_limited'].includes(e?.code))toast(tr('bkx'))}return}
   if(!canFile(f)){down(f,base+'.json');return gone||toast(tr('bkd'))}
   shFile=null;
   try{await navigator.share({files:[f]})}catch(e){if(e?.name==='AbortError')return;if(e?.name==='NotAllowedError'&&!navigator.userActivation?.isActive){shFile=f;return toast(tr('sh2'))}down(f,base+'.json');toast(tr('bkd'))}
 });
 /* backup: every saved record in one JSON file */
-const APP='wca-incident-log',saver=window.claude?.use?.('downloads')?.catch?.(()=>null);
+const APP='wca-incident-log';
 const bkText=()=>L.bk?tr('bkl',new Date(L.bk).toLocaleString(lang==='th'?'th-TH':'en-GB',{dateStyle:'medium',timeStyle:'short'})):tr('bkn'),lastBk=()=>{$('bkl').textContent=bkText();paintBk()};
 /* true when a file was made */
 async function backup(){
   if(!Object.keys(L.items).length)return void toast(tr('bke'));
   const{photos,gone}=await packPics(L.items);
   const t=new Date(),data=JSON.stringify({app:APP,v:1,at:t.toISOString(),cur:L.cur,items:L.items,photos}),filename=`${APP}-${toInput(t).replace('T','-').replace(':','')}.json`;
-  try{
-    if(window.claude?.use){const s=await saver;if(!s)throw 0;await s.save({filename,data})}
-    else down(new Blob([data],{type:'application/json'}),filename);
-  }catch(e){if(!['declined','rate_limited'].includes(e?.code))toast(tr('bkx'));return false}
+  try{down(new Blob([data],{type:'application/json'}),filename)}catch{toast(tr('bkx'));return false}
   L.bk=t.toISOString();keep();lastBk();toast(gone?tr('phb',gone):tr('bkd'));return true;
 }
 for(const i of['bks','bkq'])$(i).addEventListener('click',backup);
@@ -1275,13 +1235,15 @@ async function restore(text){
 }
 $('bkr').addEventListener('click',()=>$('bkf').click());
 $('bkf').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let t='';try{t=await f.text()}catch{}e.target.value='';restore(t)});
-addEventListener('online',flush);
 fetch('regs.json').then(r=>r.json()).then(j=>{R=j;RT=Object.fromEntries(j);paint();if($('rq').value)hits()}).catch(()=>{});
-/* opens with no connection: only where the page is its own site, not inside Claude */
-if(!window.claude&&isSecureContext&&navigator.serviceWorker){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>{offl=true;status()})}
-let started=false;
-function start(h){if(started)return;started=true;L=load(KEY)||fresh();loadP();try{raw=localStorage.getItem(KEY)||''}catch{}d={...blank(),...(h?.d||L.draft)};if(h?.cur&&L.items[h.cur])L.cur=h.cur;/* an empty form left by the version before had Noteworthy as its place */if(!d.id&&!begun())d.dest='common';let v='en';try{v=localStorage.getItem(KEY+'-lang')||v}catch{}if(h?.lang)v=h.lang;if(h?.tab)tab=h.tab;chips();fold();fill();sides();if(canPic&&raw&&load(KEY))sweep();setLang(v==='th'?'th':'en');connect();fromWidget()}
-window.claude?.hot?.snapshot?.(()=>({d,cur:L.cur,lang,tab}));
-if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+/* opens with no connection */
+if(isSecureContext&&navigator.serviceWorker){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>{offl=true;status()})}
+L=load(KEY)||fresh();loadP();try{raw=localStorage.getItem(KEY)||''}catch{}
+d={...blank(),...L.draft};
+/* an empty form left by the version before had Noteworthy as its place */
+if(!d.id&&!begun())d.dest='common';
+chips();fold();fill();sides();if(canPic&&raw&&load(KEY))sweep();
+let l0;try{l0=localStorage.getItem(KEY+'-lang')}catch{}setLang(l0==='th'?'th':'en');
+fromWidget();
 }
 </script></body></html>
