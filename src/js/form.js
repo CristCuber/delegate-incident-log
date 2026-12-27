@@ -102,6 +102,7 @@ function setLang(v){
   lang=v;document.documentElement.lang=v;
   for(const[a,f]of[['i',(e,t)=>e.textContent=t],['p',(e,t)=>e.placeholder=t],['a',(e,t)=>e.setAttribute('aria-label',
       t)]])document.querySelectorAll(`[data-${a}]`).forEach(e=>f(e,tr(e.dataset[a])));
+  $('f2').textContent=tr('f2',longDate(REGS_DATE));
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===v));
   chips();people();topicChips();paint();render();lastBk();closeP();paintP();if($('rq').value)hits();
 }
@@ -162,6 +163,6 @@ $('rq').addEventListener('input',hits);
 $('rq').addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.target.value='';hits()}if(e.key!=='Enter')return;e.preventDefault();
   const f=$('hits').querySelector('[data-add]'),v=e.target.value.trim();
-  if(f)f.click();else if(!R.length&&/^[0-9A-Z]{1,3}[0-9a-z]*\+*$/.test(v)){addRegs([v]);e.target.value='';hits();changed()}
+  if(f)f.click();else if(!R.length&&isReg(v)){addRegs([v]);e.target.value='';hits();changed()}
 });
 

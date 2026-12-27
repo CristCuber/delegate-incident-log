@@ -21,6 +21,8 @@ const goal=w=>{const a=PRE.filter(p=>p[3]&&w.includes(p[1])).map(p=>p[3]);return
 const IN=['ลงรายงาน','In the report'],OUT=['ไม่ลงรายงาน','Not in the report'];
 const DE=[['common','Common',IN],['note','Noteworthy',IN],['fb',['ขอ feedback','Needs feedback'],['ลงรายงาน ถาม WRC/WIC','In the report, asks WRC/WIC']],['wic',['ส่ง WIC เอง','Send to WIC privately'],OUT],['skip',['เก็บไว้ดูเอง','Keep for myself'],OUT]];
 const DN=Object.fromEntries(DE.map(d=>[d[0],d[1]])),OFF=k=>['wic','skip'].includes(k);
+/* a number of a Regulation or Guideline: 4g, A6b2, 1c++ or 1c+2 */
+const isReg=s=>/^[0-9A-Z]{1,3}[0-9a-z]*(\++|\+\d+)?$/.test(s);
 const WCA='https://www.worldcubeassociation.org/',REGURL=WCA+'regulations/#';
 /* WIDS: a WCA ID anywhere in a text. isWid: the whole text is one */
 const WIDS='\\b\\d{4}[A-Z]{4}\\d{2}\\b',isWid=s=>/^\d{4}[A-Z]{4}\d{2}$/.test(s);
