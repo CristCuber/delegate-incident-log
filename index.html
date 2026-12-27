@@ -119,7 +119,7 @@ html{scroll-padding-top:118px}.left{display:contents}header{height:54px;padding-
 #clear{float:right;padding:4px 10px;border:0;background:none;color:var(--link);font-size:15px;text-decoration:underline}
 #later{min-width:122px;min-height:52px;font-weight:600;border-color:var(--ink);padding:6px 10px}
 #goes,#acw{display:none}.sbt{display:flex;gap:8px;flex:1}
-#warns{border:1.5px solid var(--red);border-radius:6px;padding:4px 14px;margin-bottom:12px}#warns button{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;border:0;background:none;padding:6px 0;text-align:start;line-height:1.35}#warns span{flex:1;color:var(--red);font-weight:500}#warns:empty{display:none}
+#warns{border:1.5px solid var(--red);border-radius:6px;padding:4px 14px;margin-bottom:12px}#warns button{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;border:0;background:none;padding:6px 0;text-align:start;line-height:1.35}#warns span{flex:1;color:var(--red);font-weight:500}#warns:empty{display:none}#wtg i::after{content:"";display:inline-block;width:8px;height:8px;margin-inline-start:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}#wtg[aria-expanded=true] i::after{transform:translateY(1px) rotate(225deg)}
 #bkc{display:flex;gap:12px;align-items:center;border-radius:6px;padding:12px 14px;background:var(--fill);line-height:1.35;margin-bottom:28px}#bkc.on{background:var(--yel);color:#12151c}#bkc div{flex:1}#bkc b{display:block;font-weight:600}#bkc span{font-size:14px}#bkc button{font-weight:600;flex:none}#bkc.on button{background:#fff;border-color:#12151c}
 #cbar .pri{flex:1 1 auto}
 #jot{border:0;border-radius:12px;padding:20px 16px 16px;width:min(520px,calc(100vw - 24px));max-width:none;background:var(--bg);color:var(--ink)}#jot::backdrop{background:#12151c99}#jot .lh{align-items:baseline;margin-bottom:12px}#jot label{font:600 22px/1.2 Kanit,"Noto Sans Thai",sans-serif}#jt{height:120px;font-size:18px;resize:none}#jot .sbt{margin-top:12px}#jot .sbt button{min-height:52px;font-weight:600}#jot .pri{flex:1;font-size:18px}
@@ -133,6 +133,14 @@ h3{font:600 18px/1.3 Kanit,"Noto Sans Thai",sans-serif;margin:24px 0 8px}
 .pp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;margin-top:14px}
 #jump{margin-top:14px}#jump b{margin-inline-start:4px}h3,.te{scroll-margin-top:12px}.ta{margin-top:8px}
 #q{margin-top:14px}#flt{margin-top:8px}
+/* One column: the subheadings and the filters are one row each, to swipe. The subheadings stay under the tabs */
+@media(max-width:959px){
+#jump,#flt{--g:max(4vw,16px);flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:calc(-1*var(--g));padding:8px var(--g)}:is(#jump,#flt)::-webkit-scrollbar{display:none}
+:is(#jump,#flt) button{flex:none;white-space:nowrap}#flt{margin-top:0;margin-bottom:-6px}
+#jump{position:sticky;top:102px;z-index:3;margin-top:8px;background:var(--bg);border-bottom:1.5px solid var(--line)}#jump [aria-current]{background:var(--yel);border-color:var(--yel);color:#12151c;font-weight:600}
+#tops :is(h3,[data-tn]){scroll-margin-top:60px}
+}
+@media(max-width:700px){#jump,#flt{--g:16px}}
 .item{padding:14px 0;border-bottom:1px solid var(--line)}
 .item .m{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;color:var(--soft)}
 .tag{font-size:13px;font-weight:600;padding:1px 8px;border-radius:4px}
@@ -178,8 +186,8 @@ main{padding:14px 16px 48px;gap:36px}.tabs{margin:-14px -16px 14px}
 [data-tab=r] #toast{bottom:77px}[data-tab=q] #toast{bottom:0;pointer-events:none}
 .right>#cbar{margin:16px -16px 0;padding:12px 16px}#jot{margin-top:12px}
 }
-@media(max-width:959px){body:has(#sbad:not(:empty)) .tabs{position:static}}
-@media(max-height:480px){header,.tabs{position:static!important}}
+@media(max-width:959px){body:has(#sbad:not(:empty)) :is(.tabs,#jump){position:static}}
+@media(max-height:480px){header,.tabs,#jump{position:static!important}}
 .first main{padding-bottom:48px!important}.first footer{display:block!important}
 dialog #toast{bottom:0!important}
 .pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.pics:empty{display:none}.pic{position:relative}
@@ -456,6 +464,8 @@ const T={"h1":["บันทึก incident","Incident log"],
 "uns":["ยังไม่ได้ส่ง","Not sent"],
 "cpa":["คัดลอกอีกครั้ง","Copy again"],
 "t9w":["คัดลอกแล้ว แต่ยังมี {0} จุดต้องดู","Copied. Still to check: {0}"],
+"wn1":["มี {0} จุดต้องดู","To check: {0}"],
+"wn2":["มีอีก {0} จุดต้องดู","More to check: {0}"],
 "look":["ดู","Show"],
 "en4":["ยังไม่ได้สำรอง","not backed up"],
 "qh":["นับ common incident","Count common incidents"],
@@ -655,19 +665,28 @@ function paintTd(){
 const seen=new Set(),when=t=>new Date(t).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),fuT=()=>`<span style="color:var(--red);font-weight:600">${tr('fu')}</span>`;let seenC='';
 /* pos: how far each page was scrolled, in one column. from: w when an incident was opened from the box of what is left */
 let pos={},from='';
+/* Ws: what still needs a look. wo: the box shows all of it. In one column, 3 or more fold into one line, but not a name that may be in the text for the WIC */
+let Ws=[],wo=false;
+function paintWs(){
+  const row=w=>`<button type="button" data-w="${w[1]}" data-i1="${esc(w[2])}"><span>${esc(w[0])}</span><i class="go2">${tr('op')}</i></button>`,f=NQ.matches&&Ws.length>2,top=Ws.filter(w=>w[1]==='w1'),rest=Ws.filter(w=>w[1]!=='w1'),had=document.activeElement?.id==='wtg';
+  $('warns').innerHTML=!f?Ws.map(row).join(''):top.map(row).join('')+`<button type="button" id="wtg" aria-expanded="${wo}"><span>${tr(top.length?'wn2':'wn1',rest.length)}</span><i class="go2">${tr(wo?'tdh':'tds')}</i></button>`+(wo?rest.map(row).join(''):'');
+  if(had)$('wtg')?.focus({preventScroll:true});
+}
 function render(){
   const cs=comps();if(!L.items[L.cur]&&cs.length)L.cur=cs[0][0];
-  paintC(cs);if(seenC!==L.cur){seenC=L.cur;seen.clear();pos={};if($('toast').dataset.b==='look')$('toast').hidden=true}
+  paintC(cs);if(seenC!==L.cur){seenC=L.cur;seen.clear();pos={};wo=false;if($('toast').dataset.b==='look')$('toast').hidden=true}
   paintEv();
   if(wcaOf()!==pcur){pcur=wcaOf();getP()}
   B=build();const{all,no}=B,q=$('q').value.trim().toLowerCase();
   const cnt=k=>k==='all'?all.length:k==='open'?all.filter(i=>i.open).length:all.filter(i=>i.dest===k).length;
   $('cnt').textContent=all.length?tr('n',all.length):'';
   $('q').hidden=$('flt').hidden=!all.length;
-  $('flt').innerHTML=[['all',tr('all')],['open',tr('fu')],...DE.map(x=>[x[0],lx(x[1])])].filter(f=>f[0]==='all'||cnt(f[0])||flt===f[0]).map(f=>`<button data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]} ${cnt(f[0])}</button>`).join('');
+  /* the filter says what the closed cards say, not that they are for the WIC */
+  const fx=$('flt').scrollLeft;$('flt').innerHTML=[['all',tr('all')],['open',tr('fu')],...DE.map(x=>[x[0],x[0]==='wic'?tr('priv'):lx(x[1])])].filter(f=>f[0]==='all'||cnt(f[0])||flt===f[0]).map(f=>`<button data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]} ${cnt(f[0])}</button>`).join('');
   if(per&&per.comp!==L.cur)per=null;
   const pp=new Map(all.map(i=>[i,ppl(i)])),his=i=>all.filter(j=>j!==i&&meet(pp.get(i),pp.get(j))).length;
   if(per)$('flt').insertAdjacentHTML('afterbegin',`<button data-nf aria-pressed="true" aria-label="${esc(tr('hx',per.name))}">${esc(per.name)} ×</button>`);
+  swipeTo($('flt'),fx,$('flt').querySelector(`[data-f="${flt}"]`));
   const show=all.filter(i=>(!per||meet(per.p,pp.get(i)))&&(flt==='all'||(flt==='open'?i.open:i.dest===flt))&&(!q||[who(i),i.what,i.act,i.ask,i.regs.join(' '),place(i)].join(' ').toLowerCase().includes(q))).reverse();
   $('items').innerHTML=!all.length?`<p class="empty">${tr('emp')}</p>`:show.map(i=>i.dest==='wic'&&!seen.has(i.id)?`<article class="item" data-id="${esc(i.id)}"><div class="m"><span class="tag" data-t="skip">${tr('priv')}</span><span>${esc(when(i.at))}</span>${i.open?fuT():''}</div><div class="b"><button data-see="${esc(i.id)}">${tr('see')}</button></div></article>`:`<article class="item" data-id="${esc(i.id)}"><div class="m"><span class="tag" data-t="${esc(i.dest)}">${esc((no[i.id]?no[i.id]+' ':'')+(i.dest==='common'&&topics().find(t=>t.key===i.topic)?.name||lx(DN[i.dest]||'')))}</span>${i.dest==='fb'?`<span>${[i.wrc&&'WRC',i.wic&&'WIC'].filter(Boolean).join(' + ')}</span>`:''}<span>${esc(when(i.at))}</span>${i.open?fuT():''}</div><strong>${esc([place(i),who(i)].filter(Boolean).join(' · '))||tr('noev')}</strong><p>${esc(i.what)}</p>${i.act?`<p class="hint">${tr('dc')}: ${esc(i.act)}</p>`:''}${i.regs.length?`<p class="hint">${tr('rg')}: ${esc(i.regs.join(', '))}</p>`:''}${canPic&&i.pics.length?`<div class="pics">${picH(i.pics)}</div>`:''}<div class="b"><button data-edit="${esc(i.id)}">${tr('edit')}</button>${his(i)?`<button data-his="${esc(i.id)}">${tr('hb',his(i))}</button>`:''}${i.open?`<button data-done="${esc(i.id)}">${tr('done')}</button>`:''}${i.dest==='wic'?`<button data-see="${esc(i.id)}">${tr('hide')}</button>`:''}<button class="del" data-del="${esc(i.id)}">${tr('del')}</button></div></article>`).join('')||`<p class="empty">${tr('nomatch')}</p>`;
   hydrate();paintH();
@@ -681,7 +700,7 @@ function render(){
   if(td.length)W.push([tr('w7',td.length),'w7','']);
   /* does not name the WIC: others may see the screen */
   if(B.un.length&&!L.items[L.cur]?.done)W.push([tr('w8',B.un.length),'w8','']);
-  $('warns').innerHTML=W.map(w=>`<button type="button" data-w="${w[1]}" data-i1="${esc(w[2])}"><span>${esc(w[0])}</span><i class="go2">${tr('op')}</i></button>`).join('');
+  Ws=W;paintWs();
   $('rn').hidden=!W.length;$('rn').textContent=W.length;paintBk();paintTd();
   $('trb').hidden=!th.length;if(!$('trp').hidden&&(!th.length||trC!==L.cur))trShow(false);
   const f=(k,l,v)=>`<div class="fld"><div><span class="hint">${l}</span><br><b>${esc(v)}</b></div><div class="sh"><button data-copy="${k}">${tr('cp')}</button></div></div>`;
@@ -815,16 +834,27 @@ let tab='f',ed=false;
 /* the report is a page of its own only in one column. With two it is always there, beside the form */
 const NQ=matchMedia('(max-width:959px)'),pageNow=()=>tab==='r'&&!NQ.matches?'f':tab;
 /* back to where the page was. The tab that is already open goes to its top */
-const goTab=t=>{const y=t===tab?0:pos[t]||0;pos[tab]=scrollY;tab=t;counts(true);if(NQ.matches)scrollTo(0,y)};
+const goTab=t=>{const y=t===tab?0:pos[t]||0;pos[tab]=scrollY;tab=t;counts(true);if(NQ.matches)scrollTo(0,y);spy()};
 /* one column, after an edit: to the box it was opened from, or to the incident in the list */
 const back=id=>{if(!NQ.matches)return;if(tab!=='r'){tab='r';counts(true)}pos.f=0;
-  if(from==='w'&&$('warns').childElementCount)return $('warns').scrollIntoView();
+  if(from==='w'&&Ws.length){wo=true;paintWs();return $('warns').scrollIntoView()}
   const e=[...$('items').children].find(x=>x.dataset.id===id);if(!e)return $('list').scrollIntoView();e.scrollIntoView({block:'center'});e.classList.add('hit')};
-function sides(){$('cbar').parentElement!==(NQ.matches?$('list').parentElement:$('rh').parentElement)&&(NQ.matches?$('list').parentElement:$('rh').parentElement).append($('cbar'));counts(true)}
+/* a row to swipe: back to where it was, then only as far as needed to show b */
+const swipeTo=(e,x,b)=>{e.scrollLeft=x;if(!b||e.scrollWidth<=e.clientWidth)return;const p=e.getBoundingClientRect(),q=b.getBoundingClientRect(),g=40;
+  if(q.left<p.left+g)e.scrollLeft-=p.left+g-q.left;else if(q.right>p.right-g)e.scrollLeft+=q.right-p.right+g};
+/* marks the subheading in view. jk: the one that was pressed, which may be too near the end of the page to reach the top. jy: where that left the page */
+let jk='',jy=-1;const heads=()=>[...$('tops').querySelectorAll('[data-h],[data-tn]')],hk=x=>x.dataset.h||x.dataset.tn;
+function spy(){
+  if(tab!=='q'||!NQ.matches)return;if(Math.abs(scrollY-jy)>2)jk='';
+  const y=$('jump').getBoundingClientRect().bottom+24,h=heads(),k=jk||hk(h.filter(x=>x.getBoundingClientRect().top<=y).pop()||h[0]||{dataset:{}});
+  for(const b of $('jump').children)if(b.dataset.j===k){if(!b.hasAttribute('aria-current')){b.setAttribute('aria-current','true');swipeTo($('jump'),$('jump').scrollLeft,b)}}else b.removeAttribute('aria-current');
+}
+addEventListener('scroll',spy,{passive:true});
+function sides(){$('cbar').parentElement!==(NQ.matches?$('list').parentElement:$('rh').parentElement)&&(NQ.matches?$('list').parentElement:$('rh').parentElement).append($('cbar'));paintWs();counts(true)}
 function counts(force){
   const pg=pageNow();document.body.dataset.tab=pg;for(const k of['f','q','r'])$('tab'+k).setAttribute('aria-pressed',pg===k);$('log').hidden=pg!=='f';$('count').hidden=pg!=='q';$('qe').textContent=tr(ed?'qd':'qe');
-  const jt=tallies();$('qc').hidden=ed;$('qc').disabled=!jt.length;$('jump').innerHTML=topics().filter(t=>!t.hidden||jt.some(v=>v.topic===t.key)).map(t=>{const n=jt.filter(v=>v.topic===t.key).reduce((a,v)=>a+v.n,0);return`<button type="button" data-j="${esc(t.key)}">${esc(t.name)}${n?`<b>${n}</b>`:''}</button>`}).join('');
-  const a=document.activeElement;if(!force&&a?.tagName==='INPUT'&&$('tops').contains(a))return;
+  const jt=tallies();$('qc').hidden=ed;$('qc').disabled=!jt.length;const jx=$('jump').scrollLeft;$('jump').innerHTML=topics().filter(t=>!t.hidden||jt.some(v=>v.topic===t.key)).map(t=>{const n=jt.filter(v=>v.topic===t.key).reduce((a,v)=>a+v.n,0);return`<button type="button" data-j="${esc(t.key)}">${esc(t.name)}${n?`<b>${n}</b>`:''}</button>`}).join('');$('jump').scrollLeft=jx;
+  const a=document.activeElement;if(!force&&a?.tagName==='INPUT'&&$('tops').contains(a))return spy();
   const fk=$('tops').contains(a)&&a.dataset.fk,ty=tallies(),es=incs().filter(i=>i.dest==='common');
   const typed=[...$('tops').querySelectorAll('[data-own]')].map(e=>[e.dataset.own,e.value]),fo=a?.dataset?.own;
   $('tops').innerHTML=topics().map(t=>{
@@ -837,6 +867,7 @@ function counts(force){
   for(const[k,v]of typed){const e=$('tops').querySelector(`[data-own="${k}"]`);if(e)e.value=v}
   if(fo!==undefined)$('tops').querySelector(`[data-own="${fo}"]`)?.focus();
   if(fk)$('tops').querySelector(`[data-fk="${fk}"]`)?.focus();
+  spy();
 }
 /* Events that the open competition does not hold, known when it came from the WCA website. An incident being edited keeps the event it has */
 function paintEv(){
@@ -923,7 +954,7 @@ $('tops').addEventListener('click',e=>{
   if(s.do==='rml'){const o=recsOf(s.k2,s.x),ls=t.lines;saveTopic(t,{lines:ls.filter(x=>x!==s.x)});o.forEach(([i])=>put(i,null));commit();counts(true);toast(tr('rmd'),()=>{saveTopic(t,{lines:ls});o.forEach(([i,v])=>put(i,v));commit();counts(true)})}
   if(s.do==='rmt'){if(tallies().some(v=>v.topic===s.k2)||incs().some(i=>i.topic===s.k2))return toast(tr('used'));saveTopic(t,{hidden:true});commit();counts(true);toast(tr('rmd'),()=>{saveTopic(t,{hidden:false});commit()})}
 });
-$('jump').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.j;if(k)[...$('tops').querySelectorAll('[data-h],[data-tn]')].find(x=>(x.dataset.h||x.dataset.tn)===k)?.scrollIntoView()});
+$('jump').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.j;if(!k)return;heads().find(x=>hk(x)===k)?.scrollIntoView();jk=k;jy=scrollY;spy()});
 const taken=(c,k)=>['a','c'].includes(c.toLowerCase())||topics().some(t=>!t.hidden&&t.key!==k&&t.code.toLowerCase()===c.toLowerCase());
 $('tops').addEventListener('change',e=>{const{tn,tc}=e.target.dataset,k=tn||tc;if(!k)return;const v=e.target.value.trim(),t=topics().find(t=>t.key===k);
   if(!v||tc&&taken(v,k)){e.target.value=tn?t.name:t.code;return v&&toast(tr('dup'))}saveTopic(t,tn?{name:v}:{code:v});commit()});
@@ -1056,6 +1087,7 @@ function editInc(id){
   if(keepIt)toast(tr('t7'),()=>{d=prev;fill();keep();render()});
 }
 $('warns').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset;if(!s)return;
+  if(e.target.closest('#wtg')){wo=!wo;return paintWs()}
   if(s.w==='w7'){tdo=true;goTab('f');paintTd();return $('todo').scrollIntoView()}
   if(s.w==='w8')return $('mailf').scrollIntoView({block:'center'});
   if(s.w==='w5'){trShow(true);return $('trb').scrollIntoView()}
@@ -1249,8 +1281,8 @@ const setEnd=(c,v,pics)=>{const cur=L.cur,was=[[c,L.items[c]],...(pics?every(c).
 for(const[k,i]of[['name','oname'],['link','olink'],['time','otime']])$(i).addEventListener('change',e=>{L.opt[k]=e.target.checked;keep();render()});
 /* left: the report was copied, so say how much in it still needs a look */
 async function copy(t,left){
-  const ok1=()=>{const n=left?$('warns').childElementCount:0;if(!n)return toast(tr('t9'));
-    toast(tr('t9w',n),()=>{if(NQ.matches&&tab!=='r')goTab('r');$('warns').scrollIntoView();$('warns').querySelector('button')?.focus({preventScroll:true})},false,'look')};
+  const ok1=()=>{const n=left?Ws.length:0;if(!n)return toast(tr('t9'));
+    toast(tr('t9w',n),()=>{if(NQ.matches&&tab!=='r')goTab('r');wo=true;paintWs();$('warns').scrollIntoView();$('warns').querySelector('button')?.focus({preventScroll:true})},false,'look')};
   try{await navigator.clipboard.writeText(t);return ok1()}catch{}
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();
   if(ok)return ok1();
