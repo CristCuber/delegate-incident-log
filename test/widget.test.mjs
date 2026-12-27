@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { open, comp } from './app.mjs';
+import { open, comp, tally } from './app.mjs';
 
 /* What the iPhone widget means by each letter and place. The widget is not in this repository and sends only these, so a line
    here may never move or change: that would put counts on the wrong line. New lines go at the end of their subheading, here
@@ -67,4 +67,15 @@ test('with more than one open competition nothing is counted before one is picke
 
 test('a link that is not from the widget is ignored', () => {
   for (const h of ['#count-2-s1-1-d33', '#count-1-s1-1-x33', '#count-1-s1-1-dz3', '#count-1-<b>-1-d33']) assert.deepEqual(one(h).counts(), {}, h);
+});
+
+/* Counts saved before each browser had records of its own */
+test('counts from an earlier version go on, up and down', () => {
+  const rec = { kind: 'widget', comp: 'c1', seq: 2, counts: { 'dist|Camera flash': 3 }, clr: {}, upd: 1 };
+  const old = () => open({ cur: 'c1', items: { c1: comp('Test Open'), 'n-c1-x': tally('c1', 'dist', 'Camera flash', 3), 'w-s1': rec } });
+  for (const n of [5, 1]) {
+    const p = old();
+    p.follow('#count-1-s1-3-d3' + n);
+    assert.deepEqual(p.counts(), { 'dist|Camera flash': n });
+  }
 });

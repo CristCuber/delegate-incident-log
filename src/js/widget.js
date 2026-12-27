@@ -16,7 +16,7 @@ function fromWidget(to){
   if(old||to)L.cur=old?old.comp:to;else if(cs.length===1)L.cur=cs[0][0];needComp();
   if(d.id&&L.items[d.id]?.comp!==L.cur){d=blank();fill()}
   const had=Object.fromEntries(Object.entries(old?.counts||{}).filter(([k])=>{const t=k.split('|')[0];return(old.clr?.[t]||0)===(clr[t]||0)}));
-  for(const k of new Set([...Object.keys(had),...Object.keys(now)])){const diff=(now[k]||0)-(had[k]||0),c=k.indexOf('|'),t=k.slice(0,c),x=k.slice(c+1);if(diff)setN(t,x,(L.items[tid(t,x)]?.n||0)+diff)}
+  for(const k of new Set([...Object.keys(had),...Object.keys(now)])){const diff=(now[k]||0)-(had[k]||0),c=k.indexOf('|'),t=k.slice(0,c),x=k.slice(c+1);if(diff)addN(t,x,diff)}
   put(id,{kind:'widget',comp:L.cur,seq,counts:now,clr});commit();counts(true);toast(tr('wd',L.items[L.cur].name));
 }
 $('wbar').addEventListener('click',e=>{const w=e.target.closest('button')?.dataset.w;if(w)fromWidget(w)});

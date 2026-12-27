@@ -1,7 +1,7 @@
 /* report */
 const thai=s=>/[\u0E00-\u0E7F]/.test(s),anon=i=>i.dest==='fb'&&i.wic;
 const ppl=i=>[{name:i.name,wid:i.wid,att:i.att},...i.more.map(m=>({...m,att:m.att||i.att}))].filter((m,n)=>!n||m.name.trim()||m.wid.trim());
-const scrub=(s,i)=>{for(const m of ppl(i))if(m.name.trim())s=s.split(m.name.trim()).join('the competitor');return s.replace(/\b\d{4}[A-Z]{4}\d{2}\b/g,'[WCA ID removed]')};
+const scrub=(s,i)=>{for(const m of ppl(i))if(m.name.trim())s=s.split(m.name.trim()).join('the competitor');return s.replace(/\b\d{4}[A-Z]{4}\d{2}\b/gi,'[WCA ID removed]')};
 const place=i=>[EN[i.ev],i.rd&&(i.rd==='f'?'Final':'Round '+i.rd),i.grp.trim()&&'Group '+i.grp.trim(),i.att&&(i.att[0]==='E'?'extra attempt '+i.att[1]:'attempt '+i.att)].filter(Boolean).join(', ');
 const stamp=iso=>new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const one=m=>[m.name.trim(),m.wid.trim()&&(m.name.trim()?`(${m.wid.trim()})`:m.wid.trim())].filter(Boolean).join(' ');
