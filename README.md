@@ -4,15 +4,19 @@ A page for WCA Delegates: log incidents at a competition, count the common ones,
 
 Entries are saved only in the browser that you use. They are not sent to a server and do not sync between devices. Clearing the site data deletes them, so use Back up on the Report page, which also says how many entries are not backed up yet: it saves every competition to one JSON file, which can be restored in any browser.
 
-To add a competition, type its name, or enter your WCA ID and pick from the competitions that you are a Delegate for. No sign-in is needed. The list comes from the public WCA API, so it has only announced competitions and works only for current Delegates. For a competition picked this way, the buttons of events that it does not hold are turned off; opening Add again takes any change to its events. Your WCA ID is kept in the browser and sent to the WCA website when the list loads; your entries are not.
+The name of the open competition stays at the top of the page. Press it for My competitions, to switch, add, rename, close or delete, and to change the language. The first time, the page opens with this instead of the form; Log first, pick later skips it, and what was logged then goes to the first competition that you add.
+
+To add a competition, type its name, or enter your WCA ID and pick from the competitions that you are a Delegate for. No sign-in is needed. The list comes from the public WCA API, so it has only announced competitions and works only for current Delegates. For a competition picked this way, the buttons of events that it does not hold are turned off; loading the list again takes any change to its events. Your WCA ID is kept in the browser, so the list loads by itself when you open My competitions. The WCA ID is sent to the WCA website when the list loads; your entries are not.
 
 For these competitions the page also loads the public list of competitors. In the Competitor field, type part of a name, the start of a WCA ID, or the competitor number to fill in the name and WCA ID. The list is saved in the browser for use with no connection, is loaded again after 12 hours, and is not part of the backup.
 
 The form also turns off rounds and attempts that the picked event does not have; the last round of an event is Final. When the competition has its groups on the WCA website, the group is filled in for the picked competitor and round. A group typed by hand is not changed.
 
-On phones and tablets the page has three tabs: Log, Count and Report. On a computer the report stays beside the form. On a phone, the WCA ID, group, time, regulations and follow-up are folded under More, and adding, renaming, closing and deleting competitions and the language are in the ⋯ menu.
+On phones and tablets the page has three tabs: Log, Count and Report. On a computer the report stays beside the form. On a phone, the WCA ID, group, time, regulations and follow-up are folded under More.
 
 A new incident goes into Common Incidents, under the subheading of its topic. Disputed ruling goes into Noteworthy and Conduct into "Send to WIC privately". On a phone, the line above Save shows the place, and Change picks another; a place picked by hand stays, except that Conduct always goes to the WIC.
+
+In the list, incidents set to "Send to WIC privately" are closed until you press Show, since others may see the screen. The earlier incidents of a competitor only say "Private note" for these and for "Keep for myself".
 
 Quick note keeps a few words with the time, and Finish later keeps a form that is not complete. Both wait at the top of Log and stay out of the report until they are saved as an incident. The Report tab shows what still needs a look, such as a Noteworthy incident with no decision.
 
