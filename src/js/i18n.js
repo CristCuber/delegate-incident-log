@@ -262,3 +262,5 @@ const T={"h1":["บันทึก incident","Incident log"],
 "wadd":["เพิ่มงานแล้ว: {0}","Added: {0}"],
 "t11":["เลือกรายการแข่งหรือใส่ชื่อก่อน","Pick an event or enter a name first"]};
 let lang='en';const lx=v=>Array.isArray(v)?v[lang==='th'?0:1]:v,tr=(k,v)=>lx(T[k]).replace('{0}',v);
+/* a date and time in the language of the page */
+const locale=()=>lang==='th'?'th-TH':'en-GB',when=(t,o={day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})=>new Date(t).toLocaleString(locale(),o);

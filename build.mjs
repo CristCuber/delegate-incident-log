@@ -4,8 +4,8 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 /* All of these end up in one script and share their variables. The order matters: it is the order they run in */
-const JS = ['helpers', 'i18n', 'data', 'store', 'report', 'list', 'photos', 'translate', 'form', 'widget',
-  'save-edit', 'competitions', 'wca-api', 'close-competition', 'share-backup', 'boot'].map(n => n + '.js');
+const JS = ['helpers', 'i18n', 'data', 'store', 'report', 'list', 'photos', 'translate', 'tabs',
+  'count', 'form', 'widget', 'save-edit', 'competitions', 'wca-api', 'close-competition', 'share-backup', 'boot'].map(n => n + '.js');
 
 const at = p => new URL(p, import.meta.url);
 const read = p => readFileSync(at(p), 'utf8');
