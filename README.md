@@ -12,7 +12,7 @@ For these competitions the page also loads the public list of competitors. In th
 
 The form also turns off rounds and attempts that the picked event does not have; the last round of an event is Final. When the competition has its groups on the WCA website, the group is filled in for the picked competitor and round. A group typed by hand is not changed.
 
-On phones and tablets the page has three tabs: Log, Count and Report. On a computer the report stays beside the form. On a phone, the WCA ID, group, time, regulations and follow-up are folded under More.
+On phones and tablets the page has three tabs: Log, Count and Report. On a computer the report stays beside the form. The report shows either the incidents or the report text; the buttons at its top switch between them. On phones and tablets, a line above Copy says whether the text has competitor names. On a phone, the WCA ID, group, time, regulations and follow-up are folded under More.
 
 A new incident goes into Common Incidents, under the subheading of its topic. Disputed ruling goes into Noteworthy and Conduct into "Send to WIC privately". On a phone, the line above Save shows the place, and Change picks another; a place picked by hand stays, except that Conduct always goes to the WIC.
 
@@ -20,7 +20,7 @@ In the list, incidents set to "Send to WIC privately" are closed until you press
 
 They are not in the report, so the Report tab says how many were not sent yet, without naming the WIC. After you email them, press Mark as sent; editing what was sent puts the incident back to not sent. Closed competitions do not remind you.
 
-Quick note keeps a few words with the time, and Finish later keeps a form that is not complete. Both wait at the top of Log and stay out of the report until they are saved as an incident. The Report tab shows what still needs a look, such as a Noteworthy incident with no decision.
+Quick note keeps a few words with the time, and Finish later keeps a form that is not complete. Both wait at the top of Log and stay out of the report until they are saved as an incident. The Report tab shows what still needs a look, such as a Noteworthy incident with no decision. A common incident needs a subheading, a description, a decision or a photo before it can be saved.
 
 Delegates of the same competition can put their logs together: one makes a backup and the other restores it. Incidents are merged and counts are added up, and restoring the same file again adds nothing.
 
