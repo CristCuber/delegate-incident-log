@@ -8,15 +8,23 @@ function fromWidget(to){
   tab='q';counts(true);
   const id='w-'+m[1],seq=parseInt(m[2],36),rec=L.items[id],old=rec&&L.items[rec.comp]?rec:null,now={},clr={};
   for(const x of m[4].split('-').slice(1))clr[TOP['abcde'.indexOf(x[1])][0]]=parseInt(x.slice(2),36);
-  for(const x of m[3].split('-').slice(1)){const t=TOP['abcde'.indexOf(x[0])],text=[...t[3],...t[4]][parseInt(x[1],36)],n=parseInt(x.slice(2),36);if(text&&n<1000)now[t[0]+'|'+text]=n}
+  for(const x of m[3].split('-').slice(1)){
+    const t=TOP['abcde'.indexOf(x[0])],text=[...t[3],...t[4]][parseInt(x[1],36)],n=parseInt(x.slice(2),36);if(text&&n<1000)now[t[0]+'|'+text]=n
+  }
   const all=Object.values(now).reduce((a,n)=>a+n,0),cn=comps(),cs=cn.some(([,c])=>!c.done)?cn.filter(([,c])=>!c.done):cn,bar=$('wbar');bar.hidden=true;
   if(old&&old.seq>=seq){if(L.cur!==old.comp){L.cur=old.comp;keep();render()}return toast(tr('ws'))}
   if(!old&&!all)return;
-  if(!old&&!to&&cs.length>1){bar.hidden=false;bar.innerHTML=`<strong>${esc(tr('wq',all))}</strong><div class="chips">${cs.map(([i,c])=>`<button type="button" data-w="${esc(i)}">${esc(c.name)}</button>`).join('')}</div>`;return}
+  if(!old&&!to&&cs.length>1){
+    bar.hidden=false;
+    bar.innerHTML=`<strong>${esc(tr('wq',all))}</strong><div class="chips">${cs.map(([i,c])=>`<button type="button" data-w="${esc(i)}">${esc(c.name)}</button>`).join('')}</div>`;
+    return
+  }
   if(old||to)L.cur=old?old.comp:to;else if(cs.length===1)L.cur=cs[0][0];needComp();
   if(d.id&&L.items[d.id]?.comp!==L.cur){d=blank();fill()}
   const had=Object.fromEntries(Object.entries(old?.counts||{}).filter(([k])=>{const t=k.split('|')[0];return(old.clr?.[t]||0)===(clr[t]||0)}));
-  for(const k of new Set([...Object.keys(had),...Object.keys(now)])){const diff=(now[k]||0)-(had[k]||0),c=k.indexOf('|'),t=k.slice(0,c),x=k.slice(c+1);if(diff)addN(t,x,diff)}
+  for(const k of new Set([...Object.keys(had),...Object.keys(now)])){
+    const diff=(now[k]||0)-(had[k]||0),c=k.indexOf('|'),t=k.slice(0,c),x=k.slice(c+1);if(diff)addN(t,x,diff)
+  }
   put(id,{kind:'widget',comp:L.cur,seq,counts:now,clr});commit();counts(true);toast(tr('wd',L.items[L.cur].name));
 }
 $('wbar').addEventListener('click',e=>{const w=e.target.closest('button')?.dataset.w;if(w)fromWidget(w)});

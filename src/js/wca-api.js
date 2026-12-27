@@ -1,18 +1,28 @@
 /* A Delegate's announced competitions, from the public WCA API: no sign-in */
 const WAPI='https://www.worldcubeassociation.org/api/v0/competitions?include_cancelled=false&';
 let W=null,wn=0,wh='',wAt=0;
-const wday=c=>{const f=new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),a=new Date(c.from),b=new Date(c.to);return c.from===c.to?f.format(a):f.formatRange(a,b)};
+const wday=c=>{
+  const f=new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),a=new Date(c.from),b=new Date(c.to);
+  return c.from===c.to?f.format(a):f.formatRange(a,b)
+};
 /* the same competition may have been typed in by hand before */
-const wfind=c=>{const n=c.name.trim().toLowerCase(),cs=comps();return(cs.find(([,v])=>v.wca===c.id)||cs.find(([,v])=>!v.wca&&v.name.trim().toLowerCase()===n))?.[0]};
+const wfind=c=>{
+  const n=c.name.trim().toLowerCase(),cs=comps();return(cs.find(([,v])=>v.wca===c.id)||cs.find(([,v])=>!v.wca&&v.name.trim().toLowerCase()===n))?.[0]
+};
 const evIds=v=>list(v).filter(x=>typeof x==='string'&&/^\w{1,20}$/.test(x));
 /* ties a saved competition to its WCA one and takes its present events; says if anything changed */
-const wtie=(id,c)=>{const v=L.items[id];if(v.wca===c.id&&(!c.evs.length||String(v.evs)===String(c.evs)))return false;put(id,{...v,wca:c.id,evs:c.evs.length?c.evs:v.evs||[]});return true};
+const wtie=(id,c)=>{
+  const v=L.items[id];if(v.wca===c.id&&(!c.evs.length||String(v.evs)===String(c.evs)))return false;
+  put(id,{...v,wca:c.id,evs:c.evs.length?c.evs:v.evs||[]});return true
+};
 function paintW(){
   const row=c=>`<button type="button" data-c="${esc(c.id)}"><b>${esc(c.name)}</b><span class="hint">${esc(wday(c))}${wfind(c)?' · '+tr('whas'):''}</span></button>`;
   const part=(k,a,n)=>a.length?`<h4>${esc(tr(k,n))}</h4>`+a.map(row).join(''):'';
-  const h=!W?'':W.msg?`<p role="status">${esc(tr(W.msg,W.me))}</p>`:part('wfut',W.fut)+(W.past.length?`<details${W.fut.length?'':' open'}><summary>${esc(tr(W.more?'wpastn':'wpast',W.past.length))}</summary>${W.past.map(row).join('')}</details>`:'');
+  const h=!W?'':W.msg?`<p role="status">${esc(tr(W.msg,W.me))}</p>`:part('wfut',W.fut)
+      +(W.past.length?`<details${W.fut.length?'':' open'}><summary>${esc(tr(W.more?'wpastn':'wpast',W.past.length))}</summary>${W.past.map(row).join('')}</details>`:'');
   /* a saved WCA ID is not asked for again */
-  const has=!!L.opt.me&&!wed&&!!W&&!['wbad','wno'].includes(W.msg);$('wform').hidden=has;$('wme2').hidden=!has;if(has)$('wme2').firstElementChild.textContent=tr('wyou',L.opt.me);
+  const has=!!L.opt.me&&!wed&&!!W&&!['wbad','wno'].includes(W.msg);$('wform').hidden=has;$('wme2').hidden=!has;
+  if(has)$('wme2').firstElementChild.textContent=tr('wyou',L.opt.me);
   $('wres').hidden=!h;if(h!==wh)$('wres').innerHTML=wh=h;
 }
 async function getW(){
@@ -24,7 +34,8 @@ async function getW(){
   const get=async q=>{
     const r=await fetch(WAPI+'delegate='+me+'&'+q,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
     if(r.status===422||r.status===404)throw 'wno';if(!r.ok)throw 0;
-    const a=(await r.json()).filter(c=>c&&/^\w{1,100}$/.test(c.id)&&typeof c.name==='string'&&[c.start_date,c.end_date].every(x=>/^\d{4}-\d\d-\d\d$/.test(x))).map(c=>({id:c.id,name:c.name.slice(0,300),from:c.start_date,to:c.end_date,evs:evIds(c.event_ids)}));
+    const a=(await r.json()).filter(c=>c&&/^\w{1,100}$/.test(c.id)&&typeof c.name==='string'&&[c.start_date,c.end_date].every(x=>/^\d{4}-\d\d-\d\d$/.test(x)))
+        .map(c=>({id:c.id,name:c.name.slice(0,300),from:c.start_date,to:c.end_date,evs:evIds(c.event_ids)}));
     return{a,all:+r.headers.get('Total')||0}};
   try{
     const[f,p]=await Promise.all([get('sort=start_date&per_page=100&ongoing_and_future='+today),get('sort=-start_date&per_page=25&end='+day(t))]);
@@ -48,7 +59,10 @@ const autoGrp=()=>{if(d.grp&&d.grp!==grpAuto)return;$('grp').value=d.grp=grpAuto
 const wcaOf=()=>L.items[L.cur]?.wca||'',loadP=()=>{try{P=JSON.parse(localStorage.getItem(PKEY))||{}}catch{}};
 function paintP(){
   const c=wcaOf(),l=P[c],bar=$('pst');bar.hidden=!c;
-  bar.firstElementChild.textContent=pbusy===c?tr('pl0'):l?.p?(l.p.length?tr('pl1',l.p.length)+(Object.keys(l.g||{}).length?' '+tr('plg'):'')+' · '+new Date(l.at).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('pl2')):perr===c?tr('plx'):'';
+  bar.firstElementChild.textContent=pbusy===c?tr('pl0'):l?.p
+      ?(l.p.length?tr('pl1',l.p.length)+(Object.keys(l.g||{}).length?' '+tr('plg'):'')+' · '
+      +new Date(l.at).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('pl2')):perr===c
+      ?tr('plx'):'';
   $('prel').hidden=pbusy===c;
 }
 const putP=(c,x)=>{loadP();const used=new Set(comps().map(([,v])=>v.wca));used.add(c);
@@ -59,7 +73,11 @@ const xbusy=new Set();
 async function getX(c,force){
   if(!c||xbusy.has(c)||!force&&Date.now()-(P[c]?.xat||0)<432e5)return;
   xbusy.add(c);
-  const get=async(q,ms)=>{const r=await fetch('https://www.worldcubeassociation.org/api/v0/competitions/'+c+'/'+q,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(ms)});if(!r.ok)throw 0;return r.json()};
+  const get=async(q,ms)=>{
+    const r=await fetch('https://www.worldcubeassociation.org/api/v0/competitions/'+c+'/'+q,
+        {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(ms)});
+    if(!r.ok)throw 0;return r.json()
+  };
   const kids=s=>(s?.venues||[]).flatMap(v=>v.rooms||[]).flatMap(r=>r.activities||[]).flatMap(a=>a.childActivities||[]);
   const rounds=async()=>{const e=await get('events',6e4);
     putP(c,{r:Object.fromEntries((Array.isArray(e)?e:[]).filter(x=>/^\w{1,20}$/.test(x?.id)&&x.rounds?.length).map(x=>[x.id,x.rounds.slice(0,9).map(y=>String(y.format).slice(0,2))]))})};
@@ -67,7 +85,8 @@ async function getX(c,force){
     if(kids(await get('schedule',3e4)).length){
       const w=await get('wcif/public',18e4),at={};
       for(const k of kids(w.schedule)){const m=/^(\w{1,20}-r\d)-g(\d{1,3})$/.exec(k.activityCode);if(m)at[k.id]=[m[1],m[2]]}
-      for(const x of w.persons||[])for(const a of x.assignments||[])if(a.assignmentCode==='competitor'&&at[a.activityId]&&Number.isInteger(x.registrantId))(g[x.registrantId]??={})[at[a.activityId][0]]=at[a.activityId][1];
+      for(const x of w.persons||[])for(const a of x.assignments||[])if(a.assignmentCode==='competitor'&&at[a.activityId]
+          &&Number.isInteger(x.registrantId))(g[x.registrantId]??={})[at[a.activityId][0]]=at[a.activityId][1];
     }
     putP(c,{g})};
   const show=()=>{if(c===wcaOf()){paintP();paintEv();if(!d.id)autoGrp();paintEv()}};
@@ -79,10 +98,12 @@ async function getP(force){
   if(!c||pbusy===c||!force&&Date.now()-(P[c]?.at||0)<432e5)return paintP();
   pbusy=c;perr='';paintP();
   try{
-    const r=await fetch('https://www.worldcubeassociation.org/api/v1/competitions/'+c+'/registrations',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
+    const r=await fetch('https://www.worldcubeassociation.org/api/v1/competitions/'+c+'/registrations',
+        {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
     if(!r.ok)throw 0;
     const j=await r.json();if(!Array.isArray(j))throw 0;
-    const p=j.filter(x=>typeof x?.user?.name==='string').slice(0,5000).map(({user:u,registrant_id:n})=>[u.name.slice(0,200),/^\d{4}[A-Z]{4}\d{2}$/.test(u.wca_id)?u.wca_id:'',num(n)]);
+    const p=j.filter(x=>typeof x?.user?.name==='string').slice(0,5000)
+        .map(({user:u,registrant_id:n})=>[u.name.slice(0,200),/^\d{4}[A-Z]{4}\d{2}$/.test(u.wca_id)?u.wca_id:'',num(n)]);
     putP(c,{at:Date.now(),p});
   }catch{perr=c;if(force)toast(tr('plx'))}
   if(pbusy===c)pbusy='';paintP();
@@ -94,13 +115,19 @@ function findP(q){
   q=flat(q.trim());const all=P[wcaOf()]?.p||[],w=q.split(/\s+/);
   if(/^\d{1,3}$/.test(q))return all.filter(x=>x[2]===+q);
   if(q.length<2)return[];
-  const sc=x=>{const n=flat(x[0]);return x[2]&&String(x[2])===q||x[1].toLowerCase().startsWith(q)||n.startsWith(q)?0:w.every(t=>n.split(/[\s(-]+/).some(y=>y.startsWith(t)))?1:w.every(t=>n.includes(t))?2:9};
+  const sc=x=>{
+    const n=flat(x[0]);
+    return x[2]&&String(x[2])===q||x[1].toLowerCase().startsWith(q)||n.startsWith(q)?0:w.every(t=>n.split(/[\s(-]+/).some(y=>y.startsWith(t)))
+        ?1:w.every(t=>n.includes(t))?2:9
+  };
   return all.map(x=>[sc(x),x]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1][0].localeCompare(b[1][0])).slice(0,8).map(x=>x[1]);
 }
 function closeP(){pfld=null;pbox.remove()}
 function showP(f){
   const h=findP(f.value);if(!h.length)return closeP();
-  pfld=f;pbox.innerHTML=h.map(x=>`<button type="button" data-pn="${esc(x[0])}" data-pw="${esc(x[1])}">${esc(x[0])}<span class="hint">${esc((x[2]?'#'+x[2]+' · ':'')+(x[1]||tr('pnew')))}</span></button>`).join('');
+  pfld=f;
+  pbox.innerHTML=h.map(x=>`<button type="button" data-pn="${esc(x[0])}" data-pw="${esc(x[1])}">${esc(x[0])}<span class="hint">${esc((x[2]?'#'+x[2]+' · ':'')+(x[1]||tr('pnew')))}</span></button>`)
+      .join('');
   f.parentElement.append(pbox);pbox.scrollTop=0;
 }
 const isNm=e=>e.id==='name'||e.dataset?.m==='name',mateOf=f=>f.id==='name'?[d,$('wid')]:[d.more[f.dataset.n],$('m-wid-'+f.dataset.n)];
