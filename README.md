@@ -36,10 +36,13 @@ When the report has Thai text, Translate the Thai text collects it for a transla
 
 After the report is sent, Close moves a competition to the Closed group of the list, and can make a backup first and delete its photos. Its entries stay, and it can be reopened.
 
-- `index.html`: the whole app, with no build step
+- `index.html`: the whole app in one file, made from `src/` by `build.mjs`. Do not edit it by hand
+- `src/`: what to edit. `page.html` is the page, `style.css` the styles, and `js/` the script in parts
 - `sw.js`: saves the page on the device, so that it opens with no connection after the first visit
 - `regs.json`: numbers and texts of the WCA Regulations and Guidelines, version of April 1, 2026
 - `manifest.webmanifest`, `icon-*.png`: the name and icon for a home screen shortcut, which opens in the browser
+
+After a change in `src/`, run `node build.mjs` and commit `index.html` with it. It needs Node.js and no packages. `node build.mjs --check` says whether `index.html` matches `src/`.
 
 To host it on GitHub Pages: Settings > Pages > Deploy from a branch > `main`, folder `/ (root)`.
 

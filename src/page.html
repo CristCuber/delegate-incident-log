@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>WCA incident log</title>
+<meta name="description" content="Incident logger in English or Thai for WCA (World Cube Association) Delegates. Switch language, pick the event, round and attempt, describe what happened, attach regulation numbers, then copy finished Markdown into the Incidents section of the Delegate report. A quick counter tallies common incidents by tapping, grouped under subheadings. Blue header, cube-sticker event tiles, form beside a list and report preview. Also known as: competition incident tracker, delegate report helper, speedcubing notes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b49b5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@cubing/icons@3.0.5/dist/lib/@cubing/icons/cubing-icons.css">
+<style>
+/* build: style.css */
+</style></head><body>
+<header><div class="in"><h1 data-i="h1">Incident log</h1>
+<button type="button" id="cb" aria-haspopup="dialog"><span id="cbn"></span><span class="tag" id="cbd" data-t="skip" data-i="cgr" hidden>Closed</span><span class="hint"><span data-i="cchg">Change</span><i class="dn" aria-hidden="true"></i></span></button><span id="sbad" role="status"></span>
+</div></header>
+<main><section class="in" id="hello" aria-labelledby="hlt" hidden><h2 id="hlt" data-i="hl">Pick a competition to start</h2><p class="hint" data-i="hlh">Your incidents are kept by competition.</p><div id="hslot"></div>
+<div class="hb"><button type="button" id="skp" data-i="skp">Log first, pick later</button><button type="button" id="hrs" data-i="bkr">Restore from a file</button></div></section>
+<div class="in cols" style="width:100%">
+<div class="left">
+<div class="tabs" role="group" aria-label="Sections" data-a="tabg"><button type="button" id="tabf" aria-pressed="true" data-i="tabf">Log</button><button type="button" id="tabq" aria-pressed="false" data-i="tabq">Count</button><button type="button" id="tabr" aria-pressed="false"><span data-i="tabr">Report</span><span id="rn" hidden></span></button></div>
+<section id="count" aria-labelledby="qh" hidden><div class="lh"><h2 id="qh" data-i="qh">Count common incidents</h2><div class="qb"><button id="qc" type="button" data-i="ca">Clear all</button><button id="qe">Edit list</button></div></div><p class="hint" data-i="qn">Tap a line to add 1. Lines at 0 stay out of the report.</p><div class="more" id="wbar" hidden></div><div class="chips" id="jump" role="group" aria-label="Go to subheading" data-a="jump"></div><div id="tops"></div></section>
+<section id="log" aria-labelledby="fh">
+<div id="todo" hidden></div>
+<h2 id="fh">New incident</h2>
+<fieldset class="evf" style="margin-top:16px"><legend data-i="ev">Event</legend><button type="button" id="evn" data-ev="none" data-i="none">None</button><button type="button" id="clear">Clear form</button><div class="evs" id="evs"></div><p class="hint" id="evh" data-i="evh" hidden>Faded events are not held at this competition.</p><p class="warn" id="eerr" role="alert" data-i="t11" hidden>Pick an event or enter a name first</p></fieldset>
+<div class="row" id="rmain">
+<div><span class="lab" id="rdl" data-i="rd">Round</span><div class="chips" id="rds" role="group" aria-labelledby="rdl"></div><p class="hint" id="rdh" style="margin-top:6px" hidden></p></div>
+<div><span class="lab" id="atl">Attempt</span><div class="chips" id="ats" role="group" aria-labelledby="atl"></div></div>
+<div><label class="lab" for="name" data-i="nm">Competitor</label><div class="pf"><input id="name" data-k="name" autocomplete="off"></div><div class="hint" id="pst" hidden><span></span><button type="button" id="prel" data-i="prl">Reload</button></div><div id="hist" role="region" aria-label="Earlier incidents" data-a="hh" hidden></div></div>
+<div id="fw"><label class="lab" for="wid">WCA ID</label><input id="wid" data-k="wid" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10" placeholder="Leave blank for newcomers" data-p="widp"><p class="hint" id="widw" hidden data-i="widw">Usually a 4-digit year, 4 letters, then 2 digits</p></div>
+<div id="fg"><label class="lab" for="grp" data-i="grp">Group</label><input id="grp" data-k="grp" autocomplete="off" placeholder="e.g. 2" data-p="grpp"><p class="hint" id="grph" data-i="grph" hidden>From the WCA group list</p></div>
+<div id="ft"><label class="lab" for="when" data-i="when">Time of incident</label><input id="when" data-k="when" type="datetime-local"><p class="hint" data-i="whenh">Blank = the time you save</p></div>
+</div>
+<div id="more"></div><button type="button" id="addp" data-i="addp" style="margin-top:12px">Add another competitor</button>
+<fieldset><legend data-i="what">What happened</legend><div class="chips" id="pres"></div>
+<textarea id="what" data-k="what" rows="4" aria-label="What happened" data-a="whata" aria-describedby="werr" placeholder="Tap a topic above to add a sentence, then write the details" data-p="whatp"></textarea><p class="warn" id="werr" role="alert" data-i="t1" hidden>Write what happened first</p>
+<div id="pbar" hidden><div class="pics" id="pics"></div><button type="button" id="padd" data-i="pha" style="margin-top:10px">Add photos</button><input type="file" id="pfile" accept="image/*" multiple hidden><p class="hint" style="margin-top:6px" data-i="phh">Photos stay on this device and in backup files. They are not in the report text.</p></div></fieldset>
+<fieldset><legend data-i="act">Decision</legend><div class="chips" id="acts"></div>
+<textarea id="act" data-k="act" rows="2" aria-label="Decision" data-a="acta"></textarea></fieldset>
+<button type="button" id="mt" aria-expanded="false" aria-controls="mb"><span><b data-i="mtl">More</b><span class="hint" id="msum"></span></span><i aria-hidden="true"></i></button>
+<div id="mb"><div class="row" id="rmob"></div>
+<fieldset><label class="lab" for="rq" data-i="reg">Related regulations</label><input id="rq" autocomplete="off" placeholder="Type a number such as 11e, or a word such as timer" data-p="regp"><div id="hits" hidden></div><div id="regs"></div></fieldset>
+<fieldset id="destf"><legend data-i="dest">Where it goes</legend><div class="dest" id="dest"></div>
+<div class="more" id="mcm" hidden><div><span class="lab" id="tpl" data-i="top">Subheading</span><div class="chips" id="topc" role="group" aria-labelledby="tpl"></div></div><p class="hint" data-i="topn">Written as one line, such as D1. Name(WCA ID), 5x5x5, 2nd round, 4th attempt: details. Regulation numbers are left out, and details are optional.</p></div>
+<div class="more" id="mfb" hidden><div class="checks"><label class="chk"><input type="checkbox" id="wrc"><span data-i="wrc">From the WRC (regulations)</span></label><label class="chk"><input type="checkbox" id="wic"><span data-i="wic">From the WIC (conduct)</span></label></div>
+<p class="hint" id="wicn" data-i="wicn">For WIC incidents the name and WCA ID are left out of the report. Keep it brief and send the WIC the details separately. If it involves a WCA Volunteer or is sensitive, choose "Send to WIC privately".</p>
+<div><label class="lab" for="ask" data-i="ask">Your question</label><input id="ask" data-k="ask" autocomplete="off"></div></div>
+<p class="more hint" id="mwic" hidden data-i="mwic">Never included in the text you copy into the report. Use it for sensitive matters such as harassment or assault, and for anything involving a WCA Volunteer.</p></fieldset>
+<label class="chk" id="opl" style="margin-top:14px"><input type="checkbox" id="open"><span data-i="open">Needs follow-up</span></label></div>
+<div class="save"><div id="pick" role="group" aria-label="Where it goes" data-a="dest" hidden></div><button type="button" id="goes" aria-expanded="false" aria-controls="pick"><span class="hint" data-i="gi">Goes in</span><span class="tag" id="gtag"></span><span id="gsub"></span><i class="go2" id="gch"></i></button><div class="sbt"><button type="button" class="pri" id="save">Save incident</button><button type="button" id="later">Quick note</button></div></div>
+</section>
+</div>
+<div class="right">
+<div class="seg" id="seg" role="group" aria-label="Incidents or report text" data-a="segg"><button type="button" data-v="l" aria-pressed="true"><span data-i="list">Incidents</span> <span id="cnt"></span></button><button type="button" data-v="t" aria-pressed="false" data-i="segt">Report text</button></div>
+<div id="warns"></div><div id="bkc" hidden><div><b></b><span></span></div><button type="button" id="bkq" data-i="bcb">Back up</button></div>
+<section id="list" aria-labelledby="lh"><h2 id="lh" class="vh" data-i="list">Incidents</h2>
+<input id="q" type="search" aria-label="Search" data-a="qa" placeholder="Search names, details, regulations" data-p="qp"><div class="chips" id="flt"></div><div id="items"></div></section>
+<section class="rep" id="report" aria-labelledby="rh"><h2 id="rh" class="vh" data-i="rep">For the Delegate report</h2>
+<div class="checks"><label class="chk"><input type="checkbox" id="oname"><span data-i="on">Competitor names</span></label><label class="chk"><input type="checkbox" id="olink"><span data-i="ol">Regulation links</span></label><label class="chk"><input type="checkbox" id="otime"><span data-i="ot">Times</span></label></div>
+<div id="cdsk"><div class="sh" id="cbar"><div id="cnm"><span class="hint" id="cnt2"></span><button type="button" id="cnc" data-i="cchg" aria-describedby="cnt2">Change</button></div><button class="pri" id="copy" data-i="copyi">Copy Incidents section</button><button type="button" id="shr" data-i="shr" hidden>Share</button></div></div>
+<pre id="out" tabindex="0" aria-label="Report text preview" data-a="outa"></pre>
+<button type="button" id="trb" data-i="trb" aria-expanded="false" aria-controls="trp" style="margin-top:12px" hidden>Translate the Thai text</button>
+<div id="trp" hidden><p class="hint" data-i="trh">Copy this into a translator you trust. Names from the log and the competitor list are replaced by marks such as [P1]. Check for nicknames and other private details first.</p>
+<label class="lab" for="trs" data-i="tr1">1. Copy the Thai text</label><textarea id="trs" rows="6"></textarea><button type="button" id="trc" data-i="cp">Copy</button>
+<label class="lab" for="trt" data-i="tr2">2. Paste the translation, with the numbers and marks</label><textarea id="trt" rows="6"></textarea><p class="warn" id="trm" role="status" hidden></p><button type="button" class="pri" id="tra" data-i="tra">Put it into the incidents</button></div>
+<div id="flds"></div></section>
+</div></div>
+<section class="in" id="bk" style="width:100%" aria-labelledby="bkt"><h2 id="bkt" data-i="bk">Backup</h2><p class="hint" style="max-width:70ch;margin-top:6px" data-i="bkh">Puts every competition, with photos, into one file. It has competitor names and private notes, so keep it somewhere safe.</p><details class="hint" id="bkd"><summary data-i="bkhs">How restoring works</summary><p data-i="bkh2">Restoring adds what is missing.</p></details>
+<div class="bkb"><button type="button" id="bks" data-i="bks">Back up to a file</button><button type="button" id="bkr" data-i="bkr">Restore from a file</button><input type="file" id="bkf" accept=".json,.txt,application/json,text/plain" hidden></div><p class="hint" id="bkl" style="margin-top:8px"></p>
+<h3 data-i="sct">Send to another Delegate</h3><p class="hint" style="max-width:70ch" data-i="sch">Only the open competition, with its photos. Notes to finish are left out.</p><div class="bkb"><button type="button" id="shc" data-i="shc">Share this competition</button></div></section>
+<footer class="in" style="width:100%"><span data-i="f1">The WRC/WIC Feedback and Noteworthy headings match the WCA website form. Common Incidents is an extra section at the end. Regulations are from the</span> <a href="https://www.worldcubeassociation.org/regulations/">WCA Regulations</a> <span data-i="f2">version of April 1, 2026. This is not an official WCA tool.</span></footer>
+</main>
+<dialog id="cp" aria-labelledby="cpt"><div class="cpi"><div class="cph"><h2 id="cpt" data-i="mine">My competitions</h2><button type="button" class="x" id="cx" aria-label="Close" data-a="close">×</button></div><div id="cslot"><div id="cbox">
+<div id="clist"></div>
+<div id="wbox"><h3 id="wlab" data-i="wl">Add from the WCA website</h3><form class="ta" id="wform"><input id="wme" aria-label="Your WCA ID" data-a="wme" placeholder="Your WCA ID" data-p="wme" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"><button data-i="wget">Get my competitions</button></form>
+<div id="wme2" hidden><span></span><button type="button" class="lk" id="wch" data-i="wch">Change WCA ID</button><button type="button" class="lk" id="wre" data-i="prl">Reload</button></div>
+<div id="wres" role="region" aria-labelledby="wlab" hidden></div></div>
+<h3 data-i="cty">Or type its name</h3><form class="ta" id="cform"><input id="cname" aria-label="Competition name" data-a="cn1" placeholder="Competition name" data-p="cn1" autocomplete="off"><button data-i="addl">Add</button></form>
+<div class="cf"><span class="hint" id="sync">Connecting…</span><span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="false">ไทย</button><button type="button" data-lang="en" lang="en" aria-pressed="true">English</button></span></div>
+</div></div></div></dialog>
+<dialog id="jot" aria-labelledby="jl"><div class="lh"><label for="jt" id="jl" data-i="la1">Quick note</label><span class="hint" id="jw"></span></div><textarea id="jt" placeholder="Who, where, what" data-p="jp"></textarea><div class="sbt"><button type="button" class="pri" id="js" data-i="js">Save note</button><button type="button" id="jx" data-i="cancel">Cancel</button></div></dialog>
+<dialog id="pv" aria-label="Photo" data-a="ph"><img alt=""><div class="sh"><button type="button" id="pvc" data-i="close">Close</button><button type="button" id="pvs" data-i="shr">Share</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden data-i="undo">Undo</button></div>
+<script>
+{
+/* build: js */
+}
+</script></body></html>
