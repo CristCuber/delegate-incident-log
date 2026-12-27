@@ -18,6 +18,8 @@ A new incident goes into Common Incidents, under the subheading of its topic. Di
 
 In the list, incidents set to "Send to WIC privately" are closed until you press Show, since others may see the screen. The earlier incidents of a competitor only say "Private note" for these and for "Keep for myself".
 
+They are not in the report, so the Report tab says how many were not sent yet, without naming the WIC. After you email them, press Mark as sent; editing what was sent puts the incident back to not sent. Closed competitions do not remind you.
+
 Quick note keeps a few words with the time, and Finish later keeps a form that is not complete. Both wait at the top of Log and stay out of the report until they are saved as an incident. The Report tab shows what still needs a look, such as a Noteworthy incident with no decision.
 
 Delegates of the same competition can put their logs together: one makes a backup and the other restores it. Incidents are merged and counts are added up, and restoring the same file again adds nothing.
