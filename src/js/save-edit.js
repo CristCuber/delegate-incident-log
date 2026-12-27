@@ -10,6 +10,7 @@ function toast(m,u,sf,lb){
 /* a tap on the message puts it away: on phones it lies over the "Goes in" line */
 $('toast').addEventListener('click',e=>{if(!e.target.closest('button'))$('toast').hidden=true});
 $('toast').lastElementChild.addEventListener('click',()=>{const u=undo;$('toast').hidden=true;u?.()});
+const needComp=()=>{if(!L.items[L.cur])newComp(tr('t2'))};
 const newComp=(n,c)=>{const id=uidgen();put(id,{kind:'comp',name:n,at:new Date().toISOString(),...(c&&{wca:c.id,evs:c.evs})});L.cur=id};
 $('save').addEventListener('click',()=>{
   if(waitPic())return;

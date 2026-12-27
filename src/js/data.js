@@ -21,7 +21,9 @@ const goal=w=>{const a=PRE.filter(p=>p[3]&&w.includes(p[1])).map(p=>p[3]);return
 const IN=['ลงรายงาน','In the report'],OUT=['ไม่ลงรายงาน','Not in the report'];
 const DE=[['common','Common',IN],['note','Noteworthy',IN],['fb',['ขอ feedback','Needs feedback'],['ลงรายงาน ถาม WRC/WIC','In the report, asks WRC/WIC']],['wic',['ส่ง WIC เอง','Send to WIC privately'],OUT],['skip',['เก็บไว้ดูเอง','Keep for myself'],OUT]];
 const DN=Object.fromEntries(DE.map(d=>[d[0],d[1]])),OFF=k=>['wic','skip'].includes(k);
-const REGURL='https://www.worldcubeassociation.org/regulations/#';
+const WCA='https://www.worldcubeassociation.org/',REGURL=WCA+'regulations/#';
+/* WIDS: a WCA ID anywhere in a text. isWid: the whole text is one */
+const WIDS='\\b\\d{4}[A-Z]{4}\\d{2}\\b',isWid=s=>/^\d{4}[A-Z]{4}\d{2}$/.test(s);
 const blank=()=>({id:'',ev:'',rd:'',att:'',name:'',wid:'',grp:'',when:'',what:'',act:'',regs:[],dest:'common',wrc:true,wic:false,ask:'',open:false,topic:'',more:[],pics:[]});
 /* subheadings of Common Incidents: these defaults, overridden by saved 'topic' documents */
 const TOP=[

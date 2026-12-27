@@ -47,7 +47,7 @@ $('shc').addEventListener('click',async()=>{
 });
 /* backup: every saved record in one JSON file */
 const APP='wca-incident-log';
-const bkText=()=>L.bk?tr('bkl',new Date(L.bk).toLocaleString(lang==='th'?'th-TH':'en-GB',{dateStyle:'medium',timeStyle:'short'})):tr('bkn'),
+const bkText=()=>L.bk?tr('bkl',when(L.bk,{dateStyle:'medium',timeStyle:'short'})):tr('bkn'),
     lastBk=()=>{$('bkl').textContent=bkText();paintBk()};
 /* true when a file was made */
 async function backup(){

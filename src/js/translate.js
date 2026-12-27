@@ -10,12 +10,12 @@ function maskOf(i){
   for(const j of incs())for(const o of ppl(j))if(o.name.trim())add(o.name);
   for(const x of all){add(ROMAN(x[0]));const l=local(x);if(l)add(l,ROMAN(x[0]))}
   const L2=[...m.values()].sort((a,b)=>b[0].length-a[0].length),
-      re=new RegExp(['\\b\\d{4}[A-Z]{4}\\d{2}\\b',...L2.map(([t])=>thai(t)?reEsc(t):'(?<![\\p{L}\\p{M}])'+reEsc(t)+'(?![\\p{L}\\p{M}])')].join('|'),'giu');
+      re=new RegExp([WIDS,...L2.map(([t])=>thai(t)?reEsc(t):'(?<![\\p{L}\\p{M}])'+reEsc(t)+'(?![\\p{L}\\p{M}])')].join('|'),'giu');
   return re2=>t=>t.replace(re,w=>{const back=m.get(w.toLowerCase())?.[1]||w;let n=re2.indexOf(back);if(n<0)n=re2.push(back)-1;return`[P${n+1}]`});
 }
 function trMake(){
   trC=L.cur;trG=[];const names=[];
-  for(const i of[...B.fb,...B.nt,...B.cm]){
+  for(const i of inRep()){
     let f;for(const k of['what','act','ask'])if(thai(i[k])){f??=maskOf(i)(names);trG.push({id:i.id,k,was:i[k],out:f(i[k].trim())})}
   }
   trG.names=names;$('trt').value='';

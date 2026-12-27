@@ -1,8 +1,8 @@
 /* A Delegate's announced competitions, from the public WCA API: no sign-in */
-const WAPI='https://www.worldcubeassociation.org/api/v0/competitions?include_cancelled=false&';
+const askWca=(path,ms)=>fetch(WCA+'api/'+path,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(ms)});
 let W=null,wn=0,wh='',wAt=0;
 const wday=c=>{
-  const f=new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),a=new Date(c.from),b=new Date(c.to);
+  const f=new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),a=new Date(c.from),b=new Date(c.to);
   return c.from===c.to?f.format(a):f.formatRange(a,b)
 };
 /* the same competition may have been typed in by hand before */
@@ -16,10 +16,11 @@ const wtie=(id,c)=>{
   put(id,{...v,wca:c.id,evs:c.evs.length?c.evs:v.evs||[]});return true
 };
 function paintW(){
-  const row=c=>`<button type="button" data-c="${esc(c.id)}"><b>${esc(c.name)}</b><span class="hint">${esc(wday(c))}${wfind(c)?' · '+tr('whas'):''}</span></button>`;
+  const row=c=>`<button type="button" data-c="${esc(c.id)}"><b>${esc(c.name)}</b>`
+    +`<span class="hint">${esc(wday(c))}${wfind(c)?' · '+tr('whas'):''}</span></button>`;
   const part=(k,a,n)=>a.length?`<h4>${esc(tr(k,n))}</h4>`+a.map(row).join(''):'';
-  const h=!W?'':W.msg?`<p role="status">${esc(tr(W.msg,W.me))}</p>`:part('wfut',W.fut)
-      +(W.past.length?`<details${W.fut.length?'':' open'}><summary>${esc(tr(W.more?'wpastn':'wpast',W.past.length))}</summary>${W.past.map(row).join('')}</details>`:'');
+  const past=()=>`<details${W.fut.length?'':' open'}><summary>${esc(tr(W.more?'wpastn':'wpast',W.past.length))}</summary>${W.past.map(row).join('')}</details>`;
+  const h=!W?'':W.msg?`<p role="status">${esc(tr(W.msg,W.me))}</p>`:part('wfut',W.fut)+(W.past.length?past():'');
   /* a saved WCA ID is not asked for again */
   const has=!!L.opt.me&&!wed&&!!W&&!['wbad','wno'].includes(W.msg);$('wform').hidden=has;$('wme2').hidden=!has;
   if(has)$('wme2').firstElementChild.textContent=tr('wyou',L.opt.me);
@@ -28,11 +29,11 @@ function paintW(){
 async function getW(){
   const me=$('wme').value.trim().toUpperCase(),n=++wn,show=w=>{if(n===wn){W=w;paintW()}};
   $('wme').value=me;
-  if(!/^\d{4}[A-Z]{4}\d{2}$/.test(me)){show({msg:'wbad'});return $('wme').focus()}
+  if(!isWid(me)){show({msg:'wbad'});return $('wme').focus()}
   show({msg:'wload'});
   const t=new Date(),day=x=>toInput(x).slice(0,10),today=day(t);t.setDate(t.getDate()-1);
   const get=async q=>{
-    const r=await fetch(WAPI+'delegate='+me+'&'+q,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+    const r=await askWca('v0/competitions?include_cancelled=false&delegate='+me+'&'+q,20000);
     if(r.status===422||r.status===404)throw 'wno';if(!r.ok)throw 0;
     const a=(await r.json()).filter(c=>c&&/^\w{1,100}$/.test(c.id)&&typeof c.name==='string'&&[c.start_date,c.end_date].every(x=>/^\d{4}-\d\d-\d\d$/.test(x)))
         .map(c=>({id:c.id,name:c.name.slice(0,300),from:c.start_date,to:c.end_date,evs:evIds(c.event_ids)}));
@@ -59,10 +60,8 @@ const autoGrp=()=>{if(d.grp&&d.grp!==grpAuto)return;$('grp').value=d.grp=grpAuto
 const wcaOf=()=>L.items[L.cur]?.wca||'',loadP=()=>{try{P=JSON.parse(localStorage.getItem(PKEY))||{}}catch{}};
 function paintP(){
   const c=wcaOf(),l=P[c],bar=$('pst');bar.hidden=!c;
-  bar.firstElementChild.textContent=pbusy===c?tr('pl0'):l?.p
-      ?(l.p.length?tr('pl1',l.p.length)+(Object.keys(l.g||{}).length?' '+tr('plg'):'')+' · '
-      +new Date(l.at).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('pl2')):perr===c
-      ?tr('plx'):'';
+  const says=()=>l.p.length?tr('pl1',l.p.length)+(Object.keys(l.g||{}).length?' '+tr('plg'):'')+' · '+when(l.at):tr('pl2');
+  bar.firstElementChild.textContent=pbusy===c?tr('pl0'):l?.p?says():perr===c?tr('plx'):'';
   $('prel').hidden=pbusy===c;
 }
 const putP=(c,x)=>{loadP();const used=new Set(comps().map(([,v])=>v.wca));used.add(c);
@@ -74,8 +73,7 @@ async function getX(c,force){
   if(!c||xbusy.has(c)||!force&&Date.now()-(P[c]?.xat||0)<432e5)return;
   xbusy.add(c);
   const get=async(q,ms)=>{
-    const r=await fetch('https://www.worldcubeassociation.org/api/v0/competitions/'+c+'/'+q,
-        {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(ms)});
+    const r=await askWca('v0/competitions/'+c+'/'+q,ms);
     if(!r.ok)throw 0;return r.json()
   };
   const kids=s=>(s?.venues||[]).flatMap(v=>v.rooms||[]).flatMap(r=>r.activities||[]).flatMap(a=>a.childActivities||[]);
@@ -98,12 +96,11 @@ async function getP(force){
   if(!c||pbusy===c||!force&&Date.now()-(P[c]?.at||0)<432e5)return paintP();
   pbusy=c;perr='';paintP();
   try{
-    const r=await fetch('https://www.worldcubeassociation.org/api/v1/competitions/'+c+'/registrations',
-        {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
+    const r=await askWca('v1/competitions/'+c+'/registrations',45000);
     if(!r.ok)throw 0;
     const j=await r.json();if(!Array.isArray(j))throw 0;
     const p=j.filter(x=>typeof x?.user?.name==='string').slice(0,5000)
-        .map(({user:u,registrant_id:n})=>[u.name.slice(0,200),/^\d{4}[A-Z]{4}\d{2}$/.test(u.wca_id)?u.wca_id:'',num(n)]);
+        .map(({user:u,registrant_id:n})=>[u.name.slice(0,200),isWid(u.wca_id)?u.wca_id:'',num(n)]);
     putP(c,{at:Date.now(),p});
   }catch{perr=c;if(force)toast(tr('plx'))}
   if(pbusy===c)pbusy='';paintP();
@@ -126,8 +123,8 @@ function closeP(){pfld=null;pbox.remove()}
 function showP(f){
   const h=findP(f.value);if(!h.length)return closeP();
   pfld=f;
-  pbox.innerHTML=h.map(x=>`<button type="button" data-pn="${esc(x[0])}" data-pw="${esc(x[1])}">${esc(x[0])}<span class="hint">${esc((x[2]?'#'+x[2]+' · ':'')+(x[1]||tr('pnew')))}</span></button>`)
-      .join('');
+  pbox.innerHTML=h.map(([n,wid,no])=>`<button type="button" data-pn="${esc(n)}" data-pw="${esc(wid)}">${esc(n)}`
+    +`<span class="hint">${esc((no?'#'+no+' · ':'')+(wid||tr('pnew')))}</span></button>`).join('');
   f.parentElement.append(pbox);pbox.scrollTop=0;
 }
 const isNm=e=>e.id==='name'||e.dataset?.m==='name',mateOf=f=>f.id==='name'?[d,$('wid')]:[d.more[f.dataset.n],$('m-wid-'+f.dataset.n)];

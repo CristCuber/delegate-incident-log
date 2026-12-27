@@ -1,75 +1,29 @@
 /* form */
 function chips(){
-$('evs').innerHTML=EV.map(e=>`<button type="button" data-ev="${e[0]}" title="${e[1]}"><i class="cubing-icon ${e[0]==='fto'?'unofficial':'event'}-${e[0]}" aria-hidden="true"></i>${e[2]}</button>`)
-    .join('');
-$('rds').innerHTML=RD.map(r=>`<button type="button" data-rd="${r[0]}">${r[1]}</button>`).join('');
-$('ats').innerHTML=AT.map(a=>`<button type="button" data-att="${a}"${a[0]==='E'?` title="Extra attempt ${a[1]}"`:''}>${a}</button>`).join('');
-$('pres').innerHTML=PRE.map((p,n)=>`<button type="button" data-pre="${n}">${lx(p[0])}</button>`).join('');
-$('acts').innerHTML=ACT.map((p,n)=>`<button type="button" data-act="${n}">${lx(p[0])}</button>`).join('')+`<button type="button" id="acw">${tr('aw')}</button>`;
-$('dest').innerHTML=DE.map(x=>`<button type="button" data-dest="${x[0]}" data-t="${x[0]}">${lx(x[1])}<small>${lx(x[2])}</small></button>`).join('');
+  const b=(at,x)=>`<button type="button" ${at}>${x}</button>`,row=(id,a,f)=>{$(id).innerHTML=a.map(f).join('')};
+  row('evs',EV,e=>b(`data-ev="${e[0]}" title="${e[1]}"`,`<i class="cubing-icon ${e[0]==='fto'?'unofficial':'event'}-${e[0]}" aria-hidden="true"></i>${e[2]}`));
+  row('rds',RD,r=>b(`data-rd="${r[0]}"`,r[1]));
+  row('ats',AT,a=>b(`data-att="${a}"${a[0]==='E'?` title="Extra attempt ${a[1]}"`:''}`,a));
+  row('pres',PRE,(p,n)=>b(`data-pre="${n}"`,lx(p[0])));
+  row('acts',[...ACT,0],(p,n)=>p?b(`data-act="${n}"`,lx(p[0])):b('id="acw"',tr('aw')));
+  row('dest',DE,x=>b(`data-dest="${x[0]}" data-t="${x[0]}"`,`${lx(x[1])}<small>${lx(x[2])}</small>`));
 }
 const texts=[...document.querySelectorAll('[data-k]')];
 function people(){
-  $('more').innerHTML=d.more.map((m,n)=>`<div class="pp"><div><label class="lab" for="m-name-${n}">${tr('pn',n+2)}</label><div class="pf"><input id="m-name-${n}" data-m="name" data-n="${n}" autocomplete="off" value="${esc(m.name)}"></div></div><div><label class="lab" for="m-wid-${n}">WCA ID</label><input id="m-wid-${n}" data-m="wid" data-n="${n}" maxlength="10" autocomplete="off" spellcheck="false" value="${esc(m.wid)}"></div><div><label class="lab" for="m-att-${n}">${tr('pa')}</label><select id="m-att-${n}" data-m="att" data-n="${n}"><option value="">${tr('same')}</option>${AT.map(a=>`<option value="${a}"${m.att===a?' selected':''}>${a}</option>`).join('')}</select></div><div style="align-self:end"><button type="button" data-rmp="${n}">${tr('pr')}</button></div></div>`)
-      .join('');
+  const row=(m,n)=>{
+    const lab=(k,x)=>`<label class="lab" for="m-${k}-${n}">${x}</label>`,at=k=>`id="m-${k}-${n}" data-m="${k}" data-n="${n}"`;
+    return`<div class="pp"><div>${lab('name',tr('pn',n+2))}<div class="pf"><input ${at('name')} autocomplete="off" value="${esc(m.name)}"></div></div>`
+      +`<div>${lab('wid','WCA ID')}<input ${at('wid')} maxlength="10" autocomplete="off" spellcheck="false" value="${esc(m.wid)}"></div>`
+      +`<div>${lab('att',tr('pa'))}<select ${at('att')}><option value="">${tr('same')}</option>`
+      +AT.map(a=>`<option value="${a}"${m.att===a?' selected':''}>${a}</option>`).join('')+'</select></div>'
+      +`<div style="align-self:end"><button type="button" data-rmp="${n}">${tr('pr')}</button></div></div>`
+  };
+  $('more').innerHTML=d.more.map(row).join('');
 }
 const topicChips=()=>{
   $('topc').innerHTML=topics().filter(t=>!t.hidden||t.key===d.topic).map(t=>`<button type="button" data-topic="${esc(t.key)}">${esc(t.name)}</button>`)
       .join('')+`<button type="button" data-topic="other">${tr('oth')}</button>`
 };
-let tab='f',ed=false;
-/* the report is a page of its own only in one column. With two it is always there, beside the form */
-const NQ=matchMedia('(max-width:959px)'),pageNow=()=>tab==='r'&&!NQ.matches?'f':tab;
-/* back to where the page was. The tab that is already open goes to its top */
-const goTab=t=>{const same=t===tab;pos[pgk()]=scrollY;tab=t;counts(true);if(NQ.matches)scrollTo(0,same?0:pos[pgk()]||0);spy()};
-/* one column, after an edit: to the box it was opened from, or to the incident in the list */
-const back=id=>{if(!NQ.matches)return;if(tab!=='r'){tab='r';counts(true)}pos.f=0;
-  if(from==='w'&&Ws.length){wo=true;paintWs();return rv==='t'?scrollTo(0,0):$('warns').scrollIntoView()}
-  rv='l';paintV();paintWs();
-  const e=[...$('items').children].find(x=>x.dataset.id===id);if(!e)return $('list').scrollIntoView();e.scrollIntoView({block:'center'});e.classList.add('hit')};
-/* a row to swipe: back to where it was, then only as far as needed to show b */
-const swipeTo=(e,x,b)=>{e.scrollLeft=x;if(!b||e.scrollWidth<=e.clientWidth)return;const p=e.getBoundingClientRect(),q=b.getBoundingClientRect(),g=40;
-  if(q.left<p.left+g)e.scrollLeft-=p.left+g-q.left;else if(q.right>p.right-g)e.scrollLeft+=q.right-p.right+g};
-/* marks the subheading in view. jk: the one that was pressed, which may be too near the end of the page to reach the top. jy: where that left the page */
-let jk='',jy=-1;const heads=()=>[...$('tops').querySelectorAll('[data-h],[data-tn]')],hk=x=>x.dataset.h||x.dataset.tn;
-function spy(){
-  if(tab!=='q'||!NQ.matches)return;if(Math.abs(scrollY-jy)>2)jk='';
-  const y=$('jump').getBoundingClientRect().bottom+24,h=heads(),k=jk||hk(h.filter(x=>x.getBoundingClientRect().top<=y).pop()||h[0]||{dataset:{}});
-  for(const b of $('jump').children)if(b.dataset.j===k){
-    if(!b.hasAttribute('aria-current')){b.setAttribute('aria-current','true');swipeTo($('jump'),$('jump').scrollLeft,b)}
-  }else b.removeAttribute('aria-current');
-}
-addEventListener('scroll',spy,{passive:true});
-function sides(){const to=NQ.matches?$('list').parentElement:$('cdsk');if($('cbar').parentElement!==to)to.append($('cbar'));paintWs();counts(true)}
-function counts(force){
-  const pg=pageNow();document.body.dataset.tab=pg;paintV();for(const k of['f','q','r'])$('tab'+k).setAttribute('aria-pressed',pg===k);
-  $('log').hidden=pg!=='f';$('count').hidden=pg!=='q';$('qe').textContent=tr(ed?'qd':'qe');growAll();
-  const jt=tallies();$('qc').hidden=ed;$('qc').disabled=!jt.length;const jx=$('jump').scrollLeft;
-  $('jump').innerHTML=topics().filter(t=>!t.hidden||jt.some(v=>v.topic===t.key)).map(t=>{
-    const n=jt.filter(v=>v.topic===t.key).reduce((a,v)=>a+v.n,0);
-    return`<button type="button" data-j="${esc(t.key)}">${esc(t.name)}${n?`<b>${n}</b>`:''}</button>`
-  }).join('');
-  $('jump').scrollLeft=jx;
-  const a=document.activeElement;if(!force&&a?.tagName==='INPUT'&&$('tops').contains(a))return spy();
-  const fk=$('tops').contains(a)&&a.dataset.fk,ty=tallies(),es=incs().filter(i=>i.dest==='common');
-  const typed=[...$('tops').querySelectorAll('[data-own]')].map(e=>[e.dataset.own,e.value]),fo=a?.dataset?.own;
-  $('tops').innerHTML=topics().map(t=>{
-    const mine=ty.filter(v=>v.topic===t.key);if(t.hidden&&!mine.length)return'';
-    const ls=[...new Set([...t.lines,...mine.map(v=>v.text)])],k=esc(t.key);
-    return(ed?`<div class="te"><input data-tn="${k}" aria-label="${tr('tn')}" value="${esc(t.name)}"><input data-tc="${k}" aria-label="${tr('tc')}" maxlength="5" value="${esc(t.code)}"></div>`:`<div class="th"><h3 data-h="${k}">${esc(t.name)}</h3><button type="button" data-do="clr" data-k2="${k}" aria-label="${tr('ctl',esc(t.name))}"${mine.length?'':' disabled style="visibility:hidden"'}>${tr('ct')}</button></div>`)
-        +
-    ls.map(x=>{
-      const n=mine.find(v=>v.text===x)?.n||0,at=`data-k2="${k}" data-x="${esc(x)}"`;
-      return`<div class="tl">`+(ed?`<span>${esc(x)}</span><button type="button" data-do="rml" ${at} aria-label="${tr('rm',esc(x))}">×</button>`:`<button type="button" class="inc${n?' on':''}" data-do="inc" data-fk="i${esc(tid(t.key,x))}" ${at}><span>${esc(x)}</span><b>${n}</b></button><button type="button" data-do="dec" data-fk="d${esc(tid(t.key,x))}" ${at} aria-label="${tr('less',esc(x))}"${n?'':' disabled style="visibility:hidden"'}>−</button>`)
-          +'</div>'
-    }).join('')+
-    `<form class="ta" data-addl="${k}"><input data-own="${k}" aria-label="${esc(t.name)}: ${tr(ed?'ln':'own')}" placeholder="${tr(ed?'ln':'own')}" autocomplete="off"><button>${tr('addl')}</button></form>`+(ed?`<button type="button" data-do="rmt" data-k2="${k}" style="margin-top:8px">${tr('rmt')}</button>`:'')}).join('')+
-    (ed?`<form class="ta nt" data-addt><input aria-label="${tr('tnew')}" placeholder="${tr('tnew')}"><input aria-label="${tr('tc')}" placeholder="${tr('tc')}" maxlength="5"><button>${tr('addl')}</button></form>`:'');
-  for(const[k,v]of typed){const e=$('tops').querySelector(`[data-own="${k}"]`);if(e)e.value=v}
-  if(fo!==undefined)$('tops').querySelector(`[data-own="${fo}"]`)?.focus();
-  if(fk)$('tops').querySelector(`[data-fk="${fk}"]`)?.focus();
-  spy();
-}
 /* Events that the open competition does not hold, known when it came from the WCA website. An incident being edited keeps the event it has */
 function paintEv(){
   const evs=L.items[L.cur]?.evs,off=e=>!!evs?.length&&!evs.includes(e);let any=false;
@@ -139,7 +93,7 @@ function paint(){
   document.querySelectorAll('[data-act]').forEach(b=>b.setAttribute('aria-pressed',d.act.includes(ACT[b.dataset.act][1])));
   for(const k of['wrc','wic','open'])$(k).checked=!!d[k];
   $('mfb').hidden=d.dest!=='fb';$('mcm').hidden=d.dest!=='common';$('mwic').hidden=d.dest!=='wic';$('wicn').hidden=!d.wic;
-  $('widw').hidden=!d.wid||/^\d{4}[A-Z]{4}\d{2}$/.test(d.wid);
+  $('widw').hidden=!d.wid||isWid(d.wid);
   $('regs').innerHTML=d.regs.map(r=>`<div class="reg"><b>${esc(r)}</b><span>${esc(RT[r]||'')}</span><button type="button" data-rm="${esc(r)}" aria-label="${tr('rm',esc(r))}">×</button></div>`)
       .join('');
   growAll();
@@ -164,47 +118,6 @@ $('more').addEventListener('input',e=>{
   const{m,n}=e.target.dataset;if(m==='wid')e.target.value=e.target.value.toUpperCase();d.more[n][m]=e.target.value;paintH();paintBar();keep()
 });
 $('addp').addEventListener('click',()=>{d.more.push({name:'',wid:'',att:''});people();paintEv();keep();$('m-name-'+(d.more.length-1)).focus()});
-for(const k of['f','q','r'])$('tab'+k).addEventListener('click',()=>goTab(k));NQ.addEventListener('change',sides);
-$('qe').addEventListener('click',()=>{ed=!ed;counts(true)});
-const needComp=()=>{if(!L.items[L.cur])newComp(tr('t2'))};
-/* Undo adds the old counts back, so taps made in between stay */
-const clearN=(vs,m)=>{const o=vs.flatMap(v=>recsOf(v.topic,v.text));if(!o.length)return;o.forEach(([i])=>put(i,null));commit();counts(true);
-  toast(m,()=>{o.forEach(([i,v])=>put(i,{...v,n:v.n+(L.items[i]?.n||0)}));commit();counts(true)})};
-$('qc').addEventListener('click',()=>clearN(tallies(),tr('cad')));
-/* adds to this browser's own count of a line. What it is short of when taking away comes off the other records */
-const addN=(k,x,by)=>{
-  const id=tid(k,x);let n=(L.items[id]?.n||0)+by;if(n>0)return put(id,{kind:'tally',comp:L.cur,topic:k,text:x,n});if(L.items[id])put(id,null);
-  for(const[i,v]of recsOf(k,x)){if(!n)break;const m=Math.min(-n,v.n);put(i,v.n>m?{...v,n:v.n-m}:null);n+=m}};
-$('tops').addEventListener('click',e=>{
-  const b=e.target.closest('button'),s=b?.dataset;if(!s?.do)return;const t=topics().find(t=>t.key===s.k2);
-  if(s.do==='inc'||s.do==='dec'){needComp();addN(s.k2,s.x,s.do==='inc'?1:-1);commit();return counts(true)}
-  if(s.do==='clr')return clearN(tallies().filter(v=>v.topic===s.k2),tr('ctd',t.name));
-  if(s.do==='rml'){
-    const o=recsOf(s.k2,s.x),ls=t.lines;saveTopic(t,{lines:ls.filter(x=>x!==s.x)});o.forEach(([i])=>put(i,null));commit();counts(true);
-    toast(tr('rmd'),()=>{saveTopic(t,{lines:ls});o.forEach(([i,v])=>put(i,v));commit();counts(true)})
-  }
-  if(s.do==='rmt'){
-    if(tallies().some(v=>v.topic===s.k2)||incs().some(i=>i.topic===s.k2))return toast(tr('used'));saveTopic(t,{hidden:true});commit();
-    counts(true);toast(tr('rmd'),()=>{saveTopic(t,{hidden:false});commit()})
-  }
-});
-$('jump').addEventListener('click',e=>{
-  const k=e.target.closest('button')?.dataset.j;if(!k)return;heads().find(x=>hk(x)===k)?.scrollIntoView();jk=k;jy=scrollY;spy()
-});
-const taken=(c,k)=>['a','c'].includes(c.toLowerCase())||topics().some(t=>!t.hidden&&t.key!==k&&t.code.toLowerCase()===c.toLowerCase());
-$('tops').addEventListener('change',e=>{const{tn,tc}=e.target.dataset,k=tn||tc;if(!k)return;const v=e.target.value.trim(),t=topics().find(t=>t.key===k);
-  if(!v||tc&&taken(v,k)){e.target.value=tn?t.name:t.code;return v&&toast(tr('dup'))}saveTopic(t,tn?{name:v}:{code:v});commit()});
-$('tops').addEventListener('submit',e=>{e.preventDefault();const f=e.target,[a,c]=f.querySelectorAll('input'),v=a.value.trim();if(!v)return a.focus();
-  if(f.dataset.addl){
-    const k=f.dataset.addl,t=topics().find(t=>t.key===k),x=[...t.lines,...tallies().filter(z=>z.topic===k).map(z=>z.text)]
-        .find(l=>l.toLowerCase()===v.toLowerCase())||v;
-    if(!ed)needComp();if(!t.lines.includes(x))saveTopic(t,{lines:[...t.lines,x]});if(!ed)addN(k,x,1);
-    a.value='';commit();counts(true);if(!ed)toast(`${x} (${sumOf(k,x)})`)}
-  else{
-    let code=c.value.trim()||v.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,3);
-    if(taken(code)){if(c.value.trim())return toast(tr('dup'));let n=98;while(taken(code+String.fromCharCode(n)))n++;code+=String.fromCharCode(n)}
-    const all=topics();saveTopic({key:uidgen(),name:v,code,lines:[],ord:all[all.length-1].ord+1,hidden:false});commit();counts(true)}
-});
 const toggleText=(k,s)=>{d[k]=d[k].includes(s)?d[k].replace(s,'').replace(/ {2,}/g,' ').trim():(d[k].trim()+' '+s).trim();$(k).value=d[k]};
 const addRegs=a=>{for(const r of a||[])if(!d.regs.includes(r))d.regs.push(r)};
 for(const e of texts)e.addEventListener('input',()=>{

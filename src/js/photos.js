@@ -21,8 +21,9 @@ async function shrink(blob,max,q){
   finally{URL.revokeObjectURL(u);c.width=c.height=0}
 }
 const putPic=async(id,full)=>{const th=await shrink(jpg(full),220,.75);await pdo('readwrite',o=>{o.put(full,id);o.put(th,'t/'+id)})};
-const picH=(a,rm)=>a.map((id,n)=>`<span class="pic"><button type="button" data-pic="${esc(id)}" aria-label="${tr('ph')} ${n+1}"><img data-th="${esc(id)}" alt=""></button>${rm?`<button type="button" data-rpic="${esc(id)}" aria-label="${tr('phd',n+1)}">×</button>`:''}</span>`)
-    .join('');
+const picH=(a,rm)=>a.map((id,n)=>`<span class="pic"><button type="button" data-pic="${esc(id)}" aria-label="${tr('ph')} ${n+1}">`
+  +`<img data-th="${esc(id)}" alt=""></button>`
+  +(rm?`<button type="button" data-rpic="${esc(id)}" aria-label="${tr('phd',n+1)}">×</button>`:'')+'</span>').join('');
 function hydrate(){document.querySelectorAll('img[data-th]:not([src])').forEach(async e=>{const id=e.dataset.th;
   try{if(!PU.has(id)){const b=await getPic('t/'+id);if(!b)throw 0;if(!PU.has(id))PU.set(id,URL.createObjectURL(jpg(b)))}e.src=PU.get(id)}catch{e.alt=tr('phg')}})}
 let picsWas;

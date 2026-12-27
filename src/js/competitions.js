@@ -7,12 +7,26 @@ function paintC(cs=comps()){
   if($('cbox').parentElement!==to){if(first&&cp.open)cp.close();to.append($('cbox'))}
   if(pm&&!L.items[pm.id])pm=null;
   const b=(a,t,c)=>`<button type="button" data-ca="${a}"${c?` class="${c}"`:''}>${tr(t)}</button>`;
-  const step=(id,c)=>{const n=every(id).length,m=tallies(id).reduce((a,v)=>a+v.n,0),u=unsaved(id),ph=picN(id);
-    return pm.m==='ren'?`<form class="cm"><input aria-label="${tr('cn1')}" autocomplete="off" value="${esc(c.name)}"><button>${tr('ok')}</button>${b('no','cancel')}</form>`
-    :pm.m==='del'?`<div class="cm" role="alertdialog" aria-labelledby="cask"><p id="cask">${esc(tr('dq',c.name)+' '+[n&&tr('dq1',n),m&&tr('dq2',m)].filter(Boolean).join(', '))}</p>${b('no','cancel')}${b('del2','cdel','dng')}</div>`
-    :pm.m==='end'?`<div class="cm" role="alertdialog" aria-labelledby="cask"><p id="cask">${esc(tr('eq',c.name))}</p><div class="ean">${[[todos(id).length,'en1'],[noAct(id).length,'en2'],[incs(id).filter(i=>i.open).length,'en3'],[unsent(id).length,'en5'],[u,'en4']].filter(x=>x[0]).map(x=>`<div><b>${x[0]}</b><span>${tr(x[1])}</span></div>`).join('')}</div>${ph?`<label class="chk"><input type="checkbox"><span>${tr('eq2',ph)}</span></label>`:''}${u?b('bk','ebk','pri')+b('end2','ecl'):b('end2','cend','pri')}${b('no','cancel')}</div>`
-    :`<div class="cm">${b('ren','cren')}${b('end',c.done?'cre':'cend')}${b('del','cdel','del')}</div>`};
-  const row=([id,c])=>`<div class="cr" data-c="${esc(id)}"><div class="crr"><button type="button" class="cn" data-ca="go"${id===L.cur?' aria-current="true"':''}>${esc(c.name)}<span class="hint">${tr('dq1',incs(id).length)}</span></button><button type="button" class="cd" data-ca="menu" aria-expanded="${pm?.id===id}" aria-label="${esc(tr('cmn',c.name))}">⋯</button></div>${pm?.id===id?step(id,c):''}</div>`;
+  /* what is under a competition whose menu is open */
+  const step=(id,c)=>{
+    const ask=(q,x)=>`<div class="cm" role="alertdialog" aria-labelledby="cask"><p id="cask">${esc(q)}</p>${x}</div>`;
+    if(pm.m==='ren')return`<form class="cm"><input aria-label="${tr('cn1')}" autocomplete="off" value="${esc(c.name)}"><button>${tr('ok')}</button>${b('no','cancel')}</form>`;
+    if(pm.m==='del'){
+      const n=every(id).length,m=tallies(id).reduce((a,v)=>a+v.n,0);
+      return ask(tr('dq',c.name)+' '+[n&&tr('dq1',n),m&&tr('dq2',m)].filter(Boolean).join(', '),b('no','cancel')+b('del2','cdel','dng'))
+    }
+    if(pm.m==='end'){
+      const u=unsaved(id),ph=picN(id),left=[[todos(id).length,'en1'],[noAct(id).length,'en2'],[incs(id).filter(i=>i.open).length,'en3'],[unsent(id).length,'en5'],[u,'en4']];
+      return ask(tr('eq',c.name),`<div class="ean">${left.filter(x=>x[0]).map(x=>`<div><b>${x[0]}</b><span>${tr(x[1])}</span></div>`).join('')}</div>`
+        +(ph?`<label class="chk"><input type="checkbox"><span>${tr('eq2',ph)}</span></label>`:'')
+        +(u?b('bk','ebk','pri')+b('end2','ecl'):b('end2','cend','pri'))+b('no','cancel'))
+    }
+    return`<div class="cm">${b('ren','cren')}${b('end',c.done?'cre':'cend')}${b('del','cdel','del')}</div>`
+  };
+  const row=([id,c])=>`<div class="cr" data-c="${esc(id)}"><div class="crr">`
+    +`<button type="button" class="cn" data-ca="go"${id===L.cur?' aria-current="true"':''}>${esc(c.name)}<span class="hint">${tr('dq1',incs(id).length)}</span></button>`
+    +`<button type="button" class="cd" data-ca="menu" aria-expanded="${pm?.id===id}" aria-label="${esc(tr('cmn',c.name))}">⋯</button></div>`
+    +(pm?.id===id?step(id,c):'')+'</div>';
   const shut=cs.filter(([,c])=>c.done),h=cs.filter(([,c])=>!c.done).map(row).join('')+(shut.length?`<h3>${tr('cgr')}</h3>`+shut.map(row).join(''):'');
   if(h!==ch)$('clist').innerHTML=ch=h;
   paintW();

@@ -13,7 +13,6 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#11141b);--ink:light-dark(#12151c,#f1f3f7);--soft:light-dark(#555c6b,#a9b0bf);--line:light-dark(#c9cdd6,#3a4150);--edge:light-dark(#7f8696,#6b7488);--fill:light-dark(#eff0f3,#1d222d);
 --tile:light-dark(#12151c,#262c39);--blue:light-dark(#0b49b5,#0d3f98);--link:light-dark(#0b49b5,#8db4ff);--yel:#ffd60a;--red:light-dark(#c3161c,#ff8a85)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:76px}
@@ -279,6 +278,9 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* a row to swipe: back to where it was, then only as far as needed to show b */
+const swipeTo=(e,x,b)=>{e.scrollLeft=x;if(!b||e.scrollWidth<=e.clientWidth)return;const p=e.getBoundingClientRect(),q=b.getBoundingClientRect(),g=40;
+  if(q.left<p.left+g)e.scrollLeft-=p.left+g-q.left;else if(q.right>p.right-g)e.scrollLeft+=q.right-p.right+g};
 const T={"h1":["บันทึก incident","Incident log"],
 "cren":["เปลี่ยนชื่อ","Rename"],
 "cdel":["ลบงาน","Delete"],
@@ -543,6 +545,8 @@ const T={"h1":["บันทึก incident","Incident log"],
 "wadd":["เพิ่มงานแล้ว: {0}","Added: {0}"],
 "t11":["เลือกรายการแข่งหรือใส่ชื่อก่อน","Pick an event or enter a name first"]};
 let lang='en';const lx=v=>Array.isArray(v)?v[lang==='th'?0:1]:v,tr=(k,v)=>lx(T[k]).replace('{0}',v);
+/* a date and time in the language of the page */
+const locale=()=>lang==='th'?'th-TH':'en-GB',when=(t,o={day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})=>new Date(t).toLocaleString(locale(),o);
 const EV=[['333','3x3x3 Cube','3x3'],['222','2x2x2 Cube','2x2'],['444','4x4x4 Cube','4x4'],['555','5x5x5 Cube','5x5'],['666','6x6x6 Cube','6x6'],['777','7x7x7 Cube','7x7'],['333bf','3x3x3 Blindfolded','3BLD'],['333fm','3x3x3 Fewest Moves','FMC'],['333oh','3x3x3 One-Handed','OH'],['clock','Clock','Clock'],['minx','Megaminx','Mega'],['pyram','Pyraminx','Pyra'],['skewb','Skewb','Skewb'],['sq1','Square-1','Sq-1'],['444bf','4x4x4 Blindfolded','4BLD'],['555bf','5x5x5 Blindfolded','5BLD'],['333mbf','3x3x3 Multi-Blind','MBLD'],['fto','Face Turning Octahedron','FTO']];
 const EN=Object.fromEntries(EV.map(e=>[e[0],e[1]]));
 const RD=[['1','1'],['2','2'],['3','3'],['f','Final']],AT=['1','2','3','4','5','E1','E2'];
@@ -566,7 +570,9 @@ const goal=w=>{const a=PRE.filter(p=>p[3]&&w.includes(p[1])).map(p=>p[3]);return
 const IN=['ลงรายงาน','In the report'],OUT=['ไม่ลงรายงาน','Not in the report'];
 const DE=[['common','Common',IN],['note','Noteworthy',IN],['fb',['ขอ feedback','Needs feedback'],['ลงรายงาน ถาม WRC/WIC','In the report, asks WRC/WIC']],['wic',['ส่ง WIC เอง','Send to WIC privately'],OUT],['skip',['เก็บไว้ดูเอง','Keep for myself'],OUT]];
 const DN=Object.fromEntries(DE.map(d=>[d[0],d[1]])),OFF=k=>['wic','skip'].includes(k);
-const REGURL='https://www.worldcubeassociation.org/regulations/#';
+const WCA='https://www.worldcubeassociation.org/',REGURL=WCA+'regulations/#';
+/* WIDS: a WCA ID anywhere in a text. isWid: the whole text is one */
+const WIDS='\\b\\d{4}[A-Z]{4}\\d{2}\\b',isWid=s=>/^\d{4}[A-Z]{4}\d{2}$/.test(s);
 const blank=()=>({id:'',ev:'',rd:'',att:'',name:'',wid:'',grp:'',when:'',what:'',act:'',regs:[],dest:'common',wrc:true,wic:false,ask:'',open:false,topic:'',more:[],pics:[]});
 /* subheadings of Common Incidents: these defaults, overridden by saved 'topic' documents */
 const TOP=[
@@ -646,22 +652,30 @@ function status(){
 const thai=s=>/[\u0E00-\u0E7F]/.test(s),anon=i=>i.dest==='fb'&&i.wic;
 const ppl=i=>[{name:i.name,wid:i.wid,att:i.att},...i.more.map(m=>({...m,att:m.att||i.att}))].filter((m,n)=>!n||m.name.trim()||m.wid.trim());
 const scrub=(s,i)=>{
-  for(const m of ppl(i))if(m.name.trim())s=s.split(m.name.trim()).join('the competitor');return s.replace(/\b\d{4}[A-Z]{4}\d{2}\b/gi,'[WCA ID removed]')
+  for(const m of ppl(i))if(m.name.trim())s=s.split(m.name.trim()).join('the competitor');
+  return s.replace(new RegExp(WIDS,'gi'),'[WCA ID removed]')
 };
-const place=i=>[EN[i.ev],i.rd&&(i.rd==='f'?'Final':'Round '+i.rd),i.grp.trim()&&'Group '
-    +i.grp.trim(),i.att&&(i.att[0]==='E'?'extra attempt '+i.att[1]:'attempt '+i.att)].filter(Boolean).join(', ');
-const stamp=iso=>new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const one=m=>[m.name.trim(),m.wid.trim()&&(m.name.trim()?`(${m.wid.trim()})`:m.wid.trim())].filter(Boolean).join(' ');
 const attn=a=>a[0]==='E'?'extra attempt '+a[1]:'attempt '+a;
+const place=i=>[EN[i.ev],i.rd&&(i.rd==='f'?'Final':'Round '+i.rd),i.grp.trim()&&'Group '+i.grp.trim(),i.att&&attn(i.att)].filter(Boolean).join(', ');
+/* a competitor, with gap before the WCA ID */
+const one=(m,gap=' ')=>[m.name.trim(),m.wid.trim()&&(m.name.trim()?`(${m.wid.trim()})`:m.wid.trim())].filter(Boolean).join(gap);
+const stamp=iso=>new Date(iso).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const who=i=>ppl(i).map(m=>one(m)+(m.att!==i.att?` (${attn(m.att)})`:'')).filter(Boolean).join(' and ');
 const nth=n=>n+({1:'st',2:'nd',3:'rd'}[n]||'th');
 /* one line per competitor, sharing the incident's number */
-const line=(no,i)=>{const o=L.opt,x=[i.what.trim(),i.act.trim()].filter(Boolean).join(' ').replace(/\s*\n\s*/g,' ');
+const line=(no,i)=>{
+  const o=L.opt,x=[i.what.trim(),i.act.trim()].filter(Boolean).join(' ').replace(/\s*\n\s*/g,' ');
   return ppl(i).map((m,n,a)=>{
-    const h=[o.name&&(m.name.trim()+(m.wid.trim()&&(m.name.trim()?`(${m.wid.trim()})`:m.wid.trim()))),(EN[i.ev]||'').replace(/ Cube$/,''),i.rd
-        &&(i.rd==='f'?'Final round':nth(i.rd)+' round'),i.grp.trim()&&'group '
-        +i.grp.trim(),m.att&&(m.att[0]==='E'?attn(m.att):nth(m.att)+' attempt'),o.time&&stamp(i.at)].filter(Boolean).join(', ');
-    return`${no}. `+[h,n===a.length-1&&x].filter(Boolean).join(': ')}).filter((l,n,a)=>a.indexOf(l)===n).join('\n')};
+    const h=[
+      o.name&&one(m,''),
+      (EN[i.ev]||'').replace(/ Cube$/,''),
+      i.rd&&(i.rd==='f'?'Final round':nth(i.rd)+' round'),
+      i.grp.trim()&&'group '+i.grp.trim(),
+      m.att&&(m.att[0]==='E'?attn(m.att):nth(m.att)+' attempt'),
+      o.time&&stamp(i.at)].filter(Boolean).join(', ');
+    return`${no}. `+[h,n===a.length-1&&x].filter(Boolean).join(': ')
+  }).filter((l,n,a)=>a.indexOf(l)===n).join('\n')
+};
 function entry(no,i,full){
   const hide=!full&&anon(i),o=L.opt,t=s=>hide?scrub(s.trim(),i):s.trim();
   const head=[place(i),(full||o.time)&&stamp(i.at),!hide&&(full||o.name)&&who(i)].filter(Boolean).join(', ');
@@ -698,15 +712,19 @@ function paintBk(){
 }
 function paintTd(){
   const a=todos(),e=$('todo'),day=new Date().toDateString(),f=document.activeElement?.id==='tdb';e.hidden=!a.length;if(!a.length)tdo=false;
-  e.innerHTML=a.length?`<button type="button" id="tdb" aria-expanded="${tdo}"><b>${a.length}</b><span>${tr('td')}</span><i class="go2">${tr(tdo?'tdh':'tds')}</i></button>`+(tdo?a.map(i=>{
-    const t=new Date(i.at),x=i.dest==='wic'?tr('priv'):[who(i),i.what.trim()||i.act.trim()].filter(Boolean).join(': ')||place(i)||tr('tdx');
-    return`<div class="tdr"><button type="button" data-td="${esc(i.id)}"><small>${esc(t.toLocaleString(lang==='th'?'th-TH':'en-GB',{...(t.toDateString()!==day&&{day:'numeric',month:'short'}),hour:'2-digit',minute:'2-digit'}))}</small><span>${esc(x.length>120?x.slice(0,120)+'…':x)}</span><i class="go2">${tr('tdf')}</i></button><button type="button" data-tdx="${esc(i.id)}" aria-label="${esc(tr('tdd'))}">×</button></div>`}).join(''):''):'';
+  const row=i=>{
+    const t=new Date(i.at),at=when(t,{...(t.toDateString()!==day&&{day:'numeric',month:'short'}),hour:'2-digit',minute:'2-digit'});
+    const x=i.dest==='wic'?tr('priv'):[who(i),i.what.trim()||i.act.trim()].filter(Boolean).join(': ')||place(i)||tr('tdx');
+    return`<div class="tdr"><button type="button" data-td="${esc(i.id)}"><small>${esc(at)}</small>`
+      +`<span>${esc(x.length>120?x.slice(0,120)+'…':x)}</span><i class="go2">${tr('tdf')}</i></button>`
+      +`<button type="button" data-tdx="${esc(i.id)}" aria-label="${esc(tr('tdd'))}">×</button></div>`
+  };
+  e.innerHTML=!a.length?'':`<button type="button" id="tdb" aria-expanded="${tdo}"><b>${a.length}</b><span>${tr('td')}</span>`
+    +`<i class="go2">${tr(tdo?'tdh':'tds')}</i></button>`+(tdo?a.map(row).join(''):'');
   if(f)$('tdb')?.focus();
 }
 /* seen: the incidents for the WIC that were opened in the list. They start closed, since others may see the screen */
-const seen=new Set(),when=t=>new Date(t).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),
-    fuT=()=>`<span style="color:var(--red);font-weight:600">${tr('fu')}</span>`;
-let seenC='';
+const seen=new Set();let seenC='';
 /* pos: how far each page was scrolled, in one column. from: w when an incident was opened from the box of what is left */
 let pos={},from='';
 /* rv: what the report shows, l the incidents or t the text. pgk: the page that is open, as a key of pos */
@@ -721,76 +739,126 @@ function setV(v){
 /* Ws: what still needs a look. wo: the box shows all of it. In one column, 3 or more fold into one line, but not a name that may be in the text for the WIC. Beside the text, only that one is shown */
 let Ws=[],wo=false;
 function paintWs(){
-  const Q=rv==='t'?Ws.filter(w=>w[1]==='w1'):Ws,row=w=>`<button type="button" data-w="${w[1]}" data-i1="${esc(w[2])}"><span>${esc(w[0])}</span><i class="go2">${tr('op')}</i></button>`,
-      f=NQ.matches&&Q.length>2,top=Ws.filter(w=>w[1]==='w1'),rest=Ws.filter(w=>w[1]!=='w1'),had=document.activeElement?.id==='wtg';
-  $('warns').innerHTML=!f?Q.map(row).join(''):top.map(row)
-      .join('')+`<button type="button" id="wtg" aria-expanded="${wo}"><span>${tr(top.length?'wn2':'wn1',rest.length)}</span><i class="go2">${tr(wo?'tdh':'tds')}</i></button>`
-      +(wo?rest.map(row).join(''):'');
+  const top=Ws.filter(w=>w[1]==='w1'),rest=Ws.filter(w=>w[1]!=='w1'),Q=rv==='t'?top:Ws,had=document.activeElement?.id==='wtg';
+  const row=w=>`<button type="button" data-w="${w[1]}" data-i1="${esc(w[2])}"><span>${esc(w[0])}</span><i class="go2">${tr('op')}</i></button>`;
+  const more=()=>`<button type="button" id="wtg" aria-expanded="${wo}"><span>${tr(top.length?'wn2':'wn1',rest.length)}</span>`
+    +`<i class="go2">${tr(wo?'tdh':'tds')}</i></button>`;
+  $('warns').innerHTML=NQ.matches&&Q.length>2?top.map(row).join('')+more()+(wo?rest.map(row).join(''):''):Q.map(row).join('');
   if(had)$('wtg')?.focus({preventScroll:true});
 }
+/* the incidents that go into the report */
+const inRep=()=>[...B.fb,...B.nt,...B.cm],hasThai=i=>thai(i.what+i.act+i.ask);
+/* what still needs a look, as [text, kind, id of the first incident] */
+function toCheck(){
+  const all=inRep(),W=[],nos=a=>a.map(i=>(i.dest==='note'?DN.note+' ':'')+B.no[i.id]).join(', ');
+  /* a part of a name that is still in the text for the WIC */
+  const named=i=>{
+    const x=scrub(i.what+' '+i.act+' '+i.ask,i).toLowerCase();
+    return ppl(i).flatMap(m=>m.name.trim().split(/\s+/)).some(p=>p.length>2&&x.includes(p.toLowerCase()))
+  };
+  const bare=i=>!i.what.trim()&&(i.dest!=='common'||!i.act.trim()&&!known(i.topic));
+  for(const[k,a]of[
+    ['w1',B.fb.filter(i=>anon(i)&&named(i))],
+    ['w2',B.fb.filter(i=>!i.wrc&&!i.wic)],
+    ['w4',all.filter(bare)],
+    ['w6',noAct()],
+    ['w3',all.filter(i=>i.open)],
+    ['w5',all.filter(hasThai)]])if(a.length)W.push([tr(k,nos(a)),k,a[0].id]);
+  const td=todos().length;if(td)W.push([tr('w7',td),'w7','']);
+  /* does not name the WIC: others may see the screen */
+  if(B.un.length&&!L.items[L.cur]?.done)W.push([tr('w8',B.un.length),'w8','']);
+  return W;
+}
+/* the row of filters over the list */
+function paintFlt(){
+  const all=B.all,e=$('flt'),cnt=k=>(k==='all'?all:all.filter(i=>k==='open'?i.open:i.dest===k)).length,x=e.scrollLeft;
+  /* the filter says what the closed cards say, not that they are for the WIC */
+  const fs=[['all',tr('all')],['open',tr('fu')],...DE.map(x=>[x[0],x[0]==='wic'?tr('priv'):lx(x[1])])];
+  e.innerHTML=(per?`<button data-nf aria-pressed="true" aria-label="${esc(tr('hx',per.name))}">${esc(per.name)} ×</button>`:'')
+    +fs.filter(f=>f[0]==='all'||cnt(f[0])||flt===f[0])
+      .map(f=>`<button data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]} ${cnt(f[0])}</button>`).join('');
+  swipeTo(e,x,e.querySelector(`[data-f="${flt}"]`));
+}
+/* one incident in the list. his: how many others its competitors have */
+function card(i,his){
+  const no=B.no[i.id],id=esc(i.id),open=i.open?`<span style="color:var(--red);font-weight:600">${tr('fu')}</span>`:'';
+  const box=(m,x,b)=>`<article class="item" data-id="${id}"><div class="m">${m}</div>${x}<div class="b">${b}</div></article>`;
+  const at=`<span>${esc(when(i.at))}</span>`,note=(k,x)=>`<p class="hint">${tr(k)}: ${esc(x)}</p>`;
+  if(i.dest==='wic'&&!seen.has(i.id))return box(`<span class="tag" data-t="skip">${tr('priv')}</span>${at}${open}`,'',`<button data-see="${id}">${tr('see')}</button>`);
+  const name=i.dest==='common'&&topics().find(t=>t.key===i.topic)?.name||lx(DN[i.dest]||'');
+  return box(
+    `<span class="tag" data-t="${esc(i.dest)}">${esc((no?no+' ':'')+name)}</span>`
+      +(i.dest==='fb'?`<span>${[i.wrc&&'WRC',i.wic&&'WIC'].filter(Boolean).join(' + ')}</span>`:'')+at+open,
+    `<strong>${esc([place(i),who(i)].filter(Boolean).join(' · '))||tr('noev')}</strong><p>${esc(i.what)}</p>`
+      +(i.act?note('dc',i.act):'')+(i.regs.length?note('rg',i.regs.join(', ')):'')
+      +(canPic&&i.pics.length?`<div class="pics">${picH(i.pics)}</div>`:''),
+    `<button data-edit="${id}">${tr('edit')}</button>`
+      +(his?`<button data-his="${id}">${tr('hb',his)}</button>`:'')
+      +(i.open?`<button data-done="${id}">${tr('done')}</button>`:'')
+      +(i.dest==='wic'?`<button data-see="${id}">${tr('hide')}</button>`:'')
+      +`<button class="del" data-del="${id}">${tr('del')}</button>`)
+}
+/* the incidents that the search, the filter and the picked competitor leave, newest first */
+function paintItems(){
+  const all=B.all,q=$('q').value.trim().toLowerCase(),pp=new Map(all.map(i=>[i,ppl(i)]));
+  const his=i=>all.filter(j=>j!==i&&meet(pp.get(i),pp.get(j))).length;
+  const show=all.filter(i=>(!per||meet(per.p,pp.get(i)))
+    &&(flt==='all'||(flt==='open'?i.open:i.dest===flt))
+    &&(!q||[who(i),i.what,i.act,i.ask,i.regs.join(' '),place(i)].join(' ').toLowerCase().includes(q))).reverse();
+  $('items').innerHTML=show.map(i=>card(i,his(i))).join('')||`<p class="empty">${tr(all.length?'nomatch':'emp')}</p>`;
+  hydrate();
+}
+/* under the report text: what to tick on the WCA form, and the text for the WIC */
+function paintFlds(){
+  const f=(k,l,v)=>!v?'':`<div class="fld"><div><span class="hint">${tr(l)}</span><br><b>${esc(v)}</b></div>`
+    +`<div class="sh"><button data-copy="${k}">${tr('cp')}</button></div></div>`;
+  const mail=()=>{
+    const n=B.pv.length,u=B.un.length,x=(a,t,c)=>`<button type="button" ${a}${c||''}>${tr(t)}</button>`,sh=canShare?x('data-share','shr'):'';
+    if(!n)return'';
+    const says=u?`<b>${tr('f6',u)}</b><br><span class="hint">${tr('f5')}</span>`+(n>u?`<br><span class="hint">${tr('f7',n-u)}</span>`:''):`<b>${tr('f7',n)}</b>`;
+    const does=u?x('data-copy="mail"','cp')+sh+x('data-sent="1"','snt',' class="pri"'):x('data-copy="mail"','cpa')+sh+x('data-sent=""','uns');
+    return`<div class="fld" id="mailf"><div>${says}</div><div class="sh">${does}</div></div>`
+  };
+  $('flds').innerHTML=f('wrc','f3',B.wrc)+f('wic','f4',B.wic)+mail();
+}
+/* paints all that depends on what is saved */
 function render(){
   const cs=comps();if(!L.items[L.cur]&&cs.length)L.cur=cs[0][0];
   paintC(cs);if(seenC!==L.cur){seenC=L.cur;seen.clear();pos={};wo=false;rv='l';if($('toast').dataset.b==='look')$('toast').hidden=true}
   paintEv();
   if(wcaOf()!==pcur){pcur=wcaOf();getP()}
-  B=build();const{all,no}=B,q=$('q').value.trim().toLowerCase();
-  const cnt=k=>k==='all'?all.length:k==='open'?all.filter(i=>i.open).length:all.filter(i=>i.dest===k).length;
-  $('cnt').textContent=all.length||'';
-  $('q').hidden=$('flt').hidden=!all.length;
-  /* the filter says what the closed cards say, not that they are for the WIC */
-  const fx=$('flt').scrollLeft;
-  $('flt').innerHTML=[['all',tr('all')],['open',tr('fu')],...DE.map(x=>[x[0],x[0]==='wic'?tr('priv'):lx(x[1])])].filter(f=>f[0]==='all'||cnt(f[0])||flt===f[0])
-      .map(f=>`<button data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]} ${cnt(f[0])}</button>`).join('');
-  if(per&&per.comp!==L.cur)per=null;
-  const pp=new Map(all.map(i=>[i,ppl(i)])),his=i=>all.filter(j=>j!==i&&meet(pp.get(i),pp.get(j))).length;
-  if(per)$('flt').insertAdjacentHTML('afterbegin',`<button data-nf aria-pressed="true" aria-label="${esc(tr('hx',per.name))}">${esc(per.name)} ×</button>`);
-  swipeTo($('flt'),fx,$('flt').querySelector(`[data-f="${flt}"]`));
-  const show=all.filter(i=>(!per||meet(per.p,pp.get(i)))&&(flt==='all'||(flt==='open'?i.open:i.dest===flt))
-      &&(!q||[who(i),i.what,i.act,i.ask,i.regs.join(' '),place(i)].join(' ').toLowerCase().includes(q))).reverse();
-  $('items').innerHTML=!all.length?`<p class="empty">${tr('emp')}</p>`:show
-      .map(i=>i.dest==='wic'&&!seen.has(i.id)?`<article class="item" data-id="${esc(i.id)}"><div class="m"><span class="tag" data-t="skip">${tr('priv')}</span><span>${esc(when(i.at))}</span>${i.open?fuT():''}</div><div class="b"><button data-see="${esc(i.id)}">${tr('see')}</button></div></article>`:`<article class="item" data-id="${esc(i.id)}"><div class="m"><span class="tag" data-t="${esc(i.dest)}">${esc((no[i.id]?no[i.id]+' ':'')+(i.dest==='common'&&topics().find(t=>t.key===i.topic)?.name||lx(DN[i.dest]||'')))}</span>${i.dest==='fb'?`<span>${[i.wrc&&'WRC',i.wic&&'WIC'].filter(Boolean).join(' + ')}</span>`:''}<span>${esc(when(i.at))}</span>${i.open?fuT():''}</div><strong>${esc([place(i),who(i)].filter(Boolean).join(' · '))||tr('noev')}</strong><p>${esc(i.what)}</p>${i.act?`<p class="hint">${tr('dc')}: ${esc(i.act)}</p>`:''}${i.regs.length?`<p class="hint">${tr('rg')}: ${esc(i.regs.join(', '))}</p>`:''}${canPic&&i.pics.length?`<div class="pics">${picH(i.pics)}</div>`:''}<div class="b"><button data-edit="${esc(i.id)}">${tr('edit')}</button>${his(i)?`<button data-his="${esc(i.id)}">${tr('hb',his(i))}</button>`:''}${i.open?`<button data-done="${esc(i.id)}">${tr('done')}</button>`:''}${i.dest==='wic'?`<button data-see="${esc(i.id)}">${tr('hide')}</button>`:''}<button class="del" data-del="${esc(i.id)}">${tr('del')}</button></div></article>`)
-      .join('')||`<p class="empty">${tr('nomatch')}</p>`;
-  hydrate();paintH();
+  B=build();if(per&&per.comp!==L.cur)per=null;
+  $('cnt').textContent=B.all.length||'';
+  $('q').hidden=$('flt').hidden=!B.all.length;
+  paintFlt();paintItems();paintH();
   $('oname').checked=L.opt.name;$('olink').checked=L.opt.link;$('otime').checked=L.opt.time;
   $('out').textContent=B.text;
-  $('cnt2').textContent=tr(L.opt.name&&[...B.fb.filter(i=>!anon(i)),...B.nt,...B.cm].some(who)?'nmy':'nmn');
-  const inRep=[...B.fb,...B.nt,...B.cm],nos=a=>a.map(i=>(i.dest==='note'?DN.note+' ':'')+no[i.id]).join(', '),W=[];
-  const op=inRep.filter(i=>i.open),th=inRep.filter(i=>thai(i.what+i.act+i.ask)),
-      em=inRep.filter(i=>!i.what.trim()&&(i.dest!=='common'||!i.act.trim()&&!known(i.topic))),nf=B.fb.filter(i=>!i.wrc&&!i.wic);
-  const lk=B.fb.filter(i=>anon(i)&&ppl(i).flatMap(m=>m.name.trim().split(/\s+/))
-      .some(p=>p.length>2&&scrub(i.what+' '+i.act+' '+i.ask,i).toLowerCase().includes(p.toLowerCase())));
-  const nd=noAct(),td=todos();
-  for(const[k,a]of[['w1',lk],['w2',nf],['w4',em],['w6',nd],['w3',op],['w5',th]])if(a.length)W.push([tr(k,nos(a)),k,a[0].id]);
-  if(td.length)W.push([tr('w7',td.length),'w7','']);
-  /* does not name the WIC: others may see the screen */
-  if(B.un.length&&!L.items[L.cur]?.done)W.push([tr('w8',B.un.length),'w8','']);
-  Ws=W;paintWs();
-  $('rn').hidden=!W.length;$('rn').textContent=W.length;paintBk();paintTd();
-  $('trb').hidden=!th.length;if(!$('trp').hidden&&(!th.length||trC!==L.cur))trShow(false);
-  const f=(k,l,v)=>`<div class="fld"><div><span class="hint">${l}</span><br><b>${esc(v)}</b></div><div class="sh"><button data-copy="${k}">${tr('cp')}</button></div></div>`;
-  const mail=()=>{const n=B.pv.length,u=B.un.length,x=(a,t,c)=>`<button type="button" ${a}${c||''}>${tr(t)}</button>`,sh=canShare?x('data-share','shr'):'';
-    return!n?'':`<div class="fld" id="mailf"><div>${u?`<b>${tr('f6',u)}</b><br><span class="hint">${tr('f5')}</span>${n>u?`<br><span class="hint">${tr('f7',n-u)}</span>`:''}`:`<b>${tr('f7',n)}</b>`}</div><div class="sh">${u?x('data-copy="mail"','cp')+sh+x('data-sent="1"','snt',' class="pri"'):x('data-copy="mail"','cpa')+sh+x('data-sent=""','uns')}</div></div>`};
-  $('flds').innerHTML=(B.wrc?f('wrc',tr('f3'),B.wrc):'')+(B.wic?f('wic',tr('f4'),B.wic):'')+mail();
-  paintBar();
-  topicChips();document.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topic===d.topic));counts();status();
+  $('cnt2').textContent=tr(L.opt.name&&inRep().some(i=>!anon(i)&&who(i))?'nmy':'nmn');
+  Ws=toCheck();paintWs();
+  $('rn').hidden=!Ws.length;$('rn').textContent=Ws.length;paintBk();paintTd();
+  const th=inRep().some(hasThai);$('trb').hidden=!th;if(!$('trp').hidden&&(!th||trC!==L.cur))trShow(false);
+  paintFlds();paintBar();topicChips();
+  document.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topic===d.topic));counts();status();
 }
 
 /* Other incidents of a competitor at the open competition. A WCA ID decides when both have one, else the name. per: the people that the list is narrowed to */
 let per=null;
-const nk=n=>flat(ROMAN(n.trim())),meet=(a,b)=>a.some(x=>b
-    .some(y=>x.wid.trim()&&y.wid.trim()?x.wid.trim()===y.wid.trim():!!x.name.trim()&&nk(x.name)===nk(y.name)));
+const nk=n=>flat(ROMAN(n.trim())),same1=(x,y)=>x.wid.trim()&&y.wid.trim()?x.wid.trim()===y.wid.trim():!!x.name.trim()&&nk(x.name)===nk(y.name);
+const meet=(a,b)=>a.some(x=>b.some(y=>same1(x,y)));
 const sure=(a,b)=>a.some(x=>x.wid.trim()&&b.some(y=>x.wid.trim()===y.wid.trim()));
 const narrow=i=>{
   per={comp:L.cur,p:ppl(i),name:ppl(i).map(m=>m.name.trim()||m.wid.trim()).filter(Boolean).join(', ')};flt='all';$('q').value='';
   if(NQ.matches){pos[pgk()]=scrollY;tab='r'}rv='l';render();counts(true);$('list').scrollIntoView()
 };
 function paintH(){
-  const me=ppl(d),h=me.some(m=>m.name.trim()||m.wid.trim())?incs().filter(i=>i.id!==d.id&&meet(me,ppl(i))).reverse():[],cut=t=>t.length>90?t.slice(0,90)+'…':t;
-  $('hist').hidden=!h.length;
+  const me=ppl(d),h=me.some(m=>m.name.trim()||m.wid.trim())?incs().filter(i=>i.id!==d.id&&meet(me,ppl(i))).reverse():[];
+  $('hist').hidden=!h.length;if(!h.length)return $('hist').innerHTML='';
+  const cut=t=>t.length>90?t.slice(0,90)+'…':t,warned=h.some(i=>i.dest!=='wic'&&i.act.includes('Warning given.')&&sure(me,ppl(i)));
   /* what stays out of the report is not shown here, and the line does not tell which kind it is: others may see the screen */
-  $('hist').innerHTML=h.length?`<b>${tr('h1n',h.length)}</b>${h.some(i=>i.dest!=='wic'&&i.act.includes('Warning given.')&&sure(me,ppl(i)))?` <b style="color:var(--red)">${tr('hw')}</b>`:''}`
-      +h.slice(0,3).map(i=>`<p>${esc(OFF(i.dest)?tr('priv'):[place(i),cut([i.what.trim(),i.act.trim()].filter(Boolean).join(' → '))].filter(Boolean).join(': ')||lx(DN[i.dest]))}${sure(me,ppl(i))?'':` <span class="hint">(${tr('hnm')})</span>`}</p>`)
-      .join('')+`<button type="button" id="hgo">${tr('hall')}</button>`:'';
+  const says=i=>OFF(i.dest)?tr('priv'):[place(i),cut([i.what.trim(),i.act.trim()].filter(Boolean).join(' → '))].filter(Boolean).join(': ')||lx(DN[i.dest]);
+  $('hist').innerHTML=`<b>${tr('h1n',h.length)}</b>`+(warned?` <b style="color:var(--red)">${tr('hw')}</b>`:'')
+    +h.slice(0,3).map(i=>`<p>${esc(says(i))}${sure(me,ppl(i))?'':` <span class="hint">(${tr('hnm')})</span>`}</p>`).join('')
+    +`<button type="button" id="hgo">${tr('hall')}</button>`;
 }
 /* Photos: made smaller, which also drops the place and time stored in the file, then kept in IndexedDB as id (photo) and t/id (thumbnail). An incident has only the ids */
 const PMAX=6,canPic=!!window.indexedDB,canShare=!!navigator.share,PU=new Map();let pdb,pwork=0,pshow='';
@@ -815,8 +883,9 @@ async function shrink(blob,max,q){
   finally{URL.revokeObjectURL(u);c.width=c.height=0}
 }
 const putPic=async(id,full)=>{const th=await shrink(jpg(full),220,.75);await pdo('readwrite',o=>{o.put(full,id);o.put(th,'t/'+id)})};
-const picH=(a,rm)=>a.map((id,n)=>`<span class="pic"><button type="button" data-pic="${esc(id)}" aria-label="${tr('ph')} ${n+1}"><img data-th="${esc(id)}" alt=""></button>${rm?`<button type="button" data-rpic="${esc(id)}" aria-label="${tr('phd',n+1)}">×</button>`:''}</span>`)
-    .join('');
+const picH=(a,rm)=>a.map((id,n)=>`<span class="pic"><button type="button" data-pic="${esc(id)}" aria-label="${tr('ph')} ${n+1}">`
+  +`<img data-th="${esc(id)}" alt=""></button>`
+  +(rm?`<button type="button" data-rpic="${esc(id)}" aria-label="${tr('phd',n+1)}">×</button>`:'')+'</span>').join('');
 function hydrate(){document.querySelectorAll('img[data-th]:not([src])').forEach(async e=>{const id=e.dataset.th;
   try{if(!PU.has(id)){const b=await getPic('t/'+id);if(!b)throw 0;if(!PU.has(id))PU.set(id,URL.createObjectURL(jpg(b)))}e.src=PU.get(id)}catch{e.alt=tr('phg')}})}
 let picsWas;
@@ -879,12 +948,12 @@ function maskOf(i){
   for(const j of incs())for(const o of ppl(j))if(o.name.trim())add(o.name);
   for(const x of all){add(ROMAN(x[0]));const l=local(x);if(l)add(l,ROMAN(x[0]))}
   const L2=[...m.values()].sort((a,b)=>b[0].length-a[0].length),
-      re=new RegExp(['\\b\\d{4}[A-Z]{4}\\d{2}\\b',...L2.map(([t])=>thai(t)?reEsc(t):'(?<![\\p{L}\\p{M}])'+reEsc(t)+'(?![\\p{L}\\p{M}])')].join('|'),'giu');
+      re=new RegExp([WIDS,...L2.map(([t])=>thai(t)?reEsc(t):'(?<![\\p{L}\\p{M}])'+reEsc(t)+'(?![\\p{L}\\p{M}])')].join('|'),'giu');
   return re2=>t=>t.replace(re,w=>{const back=m.get(w.toLowerCase())?.[1]||w;let n=re2.indexOf(back);if(n<0)n=re2.push(back)-1;return`[P${n+1}]`});
 }
 function trMake(){
   trC=L.cur;trG=[];const names=[];
-  for(const i of[...B.fb,...B.nt,...B.cm]){
+  for(const i of inRep()){
     let f;for(const k of['what','act','ask'])if(thai(i[k])){f??=maskOf(i)(names);trG.push({id:i.id,k,was:i[k],out:f(i[k].trim())})}
   }
   trG.names=names;$('trt').value='';
@@ -912,26 +981,8 @@ $('tra').addEventListener('click',()=>{
   if(left){$('trm').textContent=tr('tr4',left);$('trm').hidden=false}
 });
 
-/* form */
-function chips(){
-$('evs').innerHTML=EV.map(e=>`<button type="button" data-ev="${e[0]}" title="${e[1]}"><i class="cubing-icon ${e[0]==='fto'?'unofficial':'event'}-${e[0]}" aria-hidden="true"></i>${e[2]}</button>`)
-    .join('');
-$('rds').innerHTML=RD.map(r=>`<button type="button" data-rd="${r[0]}">${r[1]}</button>`).join('');
-$('ats').innerHTML=AT.map(a=>`<button type="button" data-att="${a}"${a[0]==='E'?` title="Extra attempt ${a[1]}"`:''}>${a}</button>`).join('');
-$('pres').innerHTML=PRE.map((p,n)=>`<button type="button" data-pre="${n}">${lx(p[0])}</button>`).join('');
-$('acts').innerHTML=ACT.map((p,n)=>`<button type="button" data-act="${n}">${lx(p[0])}</button>`).join('')+`<button type="button" id="acw">${tr('aw')}</button>`;
-$('dest').innerHTML=DE.map(x=>`<button type="button" data-dest="${x[0]}" data-t="${x[0]}">${lx(x[1])}<small>${lx(x[2])}</small></button>`).join('');
-}
-const texts=[...document.querySelectorAll('[data-k]')];
-function people(){
-  $('more').innerHTML=d.more.map((m,n)=>`<div class="pp"><div><label class="lab" for="m-name-${n}">${tr('pn',n+2)}</label><div class="pf"><input id="m-name-${n}" data-m="name" data-n="${n}" autocomplete="off" value="${esc(m.name)}"></div></div><div><label class="lab" for="m-wid-${n}">WCA ID</label><input id="m-wid-${n}" data-m="wid" data-n="${n}" maxlength="10" autocomplete="off" spellcheck="false" value="${esc(m.wid)}"></div><div><label class="lab" for="m-att-${n}">${tr('pa')}</label><select id="m-att-${n}" data-m="att" data-n="${n}"><option value="">${tr('same')}</option>${AT.map(a=>`<option value="${a}"${m.att===a?' selected':''}>${a}</option>`).join('')}</select></div><div style="align-self:end"><button type="button" data-rmp="${n}">${tr('pr')}</button></div></div>`)
-      .join('');
-}
-const topicChips=()=>{
-  $('topc').innerHTML=topics().filter(t=>!t.hidden||t.key===d.topic).map(t=>`<button type="button" data-topic="${esc(t.key)}">${esc(t.name)}</button>`)
-      .join('')+`<button type="button" data-topic="other">${tr('oth')}</button>`
-};
-let tab='f',ed=false;
+/* the pages Log, Count and Report, which are tabs in one column */
+let tab='f';
 /* the report is a page of its own only in one column. With two it is always there, beside the form */
 const NQ=matchMedia('(max-width:959px)'),pageNow=()=>tab==='r'&&!NQ.matches?'f':tab;
 /* back to where the page was. The tab that is already open goes to its top */
@@ -941,9 +992,14 @@ const back=id=>{if(!NQ.matches)return;if(tab!=='r'){tab='r';counts(true)}pos.f=0
   if(from==='w'&&Ws.length){wo=true;paintWs();return rv==='t'?scrollTo(0,0):$('warns').scrollIntoView()}
   rv='l';paintV();paintWs();
   const e=[...$('items').children].find(x=>x.dataset.id===id);if(!e)return $('list').scrollIntoView();e.scrollIntoView({block:'center'});e.classList.add('hit')};
-/* a row to swipe: back to where it was, then only as far as needed to show b */
-const swipeTo=(e,x,b)=>{e.scrollLeft=x;if(!b||e.scrollWidth<=e.clientWidth)return;const p=e.getBoundingClientRect(),q=b.getBoundingClientRect(),g=40;
-  if(q.left<p.left+g)e.scrollLeft-=p.left+g-q.left;else if(q.right>p.right-g)e.scrollLeft+=q.right-p.right+g};
+function paintTabs(){
+  const pg=pageNow();document.body.dataset.tab=pg;paintV();for(const k of['f','q','r'])$('tab'+k).setAttribute('aria-pressed',pg===k);
+  $('log').hidden=pg!=='f';$('count').hidden=pg!=='q';growAll();
+}
+function sides(){const to=NQ.matches?$('list').parentElement:$('cdsk');if($('cbar').parentElement!==to)to.append($('cbar'));paintWs();counts(true)}
+for(const k of['f','q','r'])$('tab'+k).addEventListener('click',()=>goTab(k));NQ.addEventListener('change',sides);
+/* the page Count. ed: its list is being edited */
+let ed=false;
 /* marks the subheading in view. jk: the one that was pressed, which may be too near the end of the page to reach the top. jy: where that left the page */
 let jk='',jy=-1;const heads=()=>[...$('tops').querySelectorAll('[data-h],[data-tn]')],hk=x=>x.dataset.h||x.dataset.tn;
 function spy(){
@@ -954,36 +1010,115 @@ function spy(){
   }else b.removeAttribute('aria-current');
 }
 addEventListener('scroll',spy,{passive:true});
-function sides(){const to=NQ.matches?$('list').parentElement:$('cdsk');if($('cbar').parentElement!==to)to.append($('cbar'));paintWs();counts(true)}
-function counts(force){
-  const pg=pageNow();document.body.dataset.tab=pg;paintV();for(const k of['f','q','r'])$('tab'+k).setAttribute('aria-pressed',pg===k);
-  $('log').hidden=pg!=='f';$('count').hidden=pg!=='q';$('qe').textContent=tr(ed?'qd':'qe');growAll();
-  const jt=tallies();$('qc').hidden=ed;$('qc').disabled=!jt.length;const jx=$('jump').scrollLeft;
-  $('jump').innerHTML=topics().filter(t=>!t.hidden||jt.some(v=>v.topic===t.key)).map(t=>{
-    const n=jt.filter(v=>v.topic===t.key).reduce((a,v)=>a+v.n,0);
+/* the subheadings to jump to, with their sums */
+function paintJump(ty){
+  const e=$('jump'),x=e.scrollLeft;
+  e.innerHTML=topics().filter(t=>!t.hidden||ty.some(v=>v.topic===t.key)).map(t=>{
+    const n=ty.filter(v=>v.topic===t.key).reduce((a,v)=>a+v.n,0);
     return`<button type="button" data-j="${esc(t.key)}">${esc(t.name)}${n?`<b>${n}</b>`:''}</button>`
   }).join('');
-  $('jump').scrollLeft=jx;
-  const a=document.activeElement;if(!force&&a?.tagName==='INPUT'&&$('tops').contains(a))return spy();
-  const fk=$('tops').contains(a)&&a.dataset.fk,ty=tallies(),es=incs().filter(i=>i.dest==='common');
-  const typed=[...$('tops').querySelectorAll('[data-own]')].map(e=>[e.dataset.own,e.value]),fo=a?.dataset?.own;
-  $('tops').innerHTML=topics().map(t=>{
-    const mine=ty.filter(v=>v.topic===t.key);if(t.hidden&&!mine.length)return'';
-    const ls=[...new Set([...t.lines,...mine.map(v=>v.text)])],k=esc(t.key);
-    return(ed?`<div class="te"><input data-tn="${k}" aria-label="${tr('tn')}" value="${esc(t.name)}"><input data-tc="${k}" aria-label="${tr('tc')}" maxlength="5" value="${esc(t.code)}"></div>`:`<div class="th"><h3 data-h="${k}">${esc(t.name)}</h3><button type="button" data-do="clr" data-k2="${k}" aria-label="${tr('ctl',esc(t.name))}"${mine.length?'':' disabled style="visibility:hidden"'}>${tr('ct')}</button></div>`)
-        +
-    ls.map(x=>{
-      const n=mine.find(v=>v.text===x)?.n||0,at=`data-k2="${k}" data-x="${esc(x)}"`;
-      return`<div class="tl">`+(ed?`<span>${esc(x)}</span><button type="button" data-do="rml" ${at} aria-label="${tr('rm',esc(x))}">×</button>`:`<button type="button" class="inc${n?' on':''}" data-do="inc" data-fk="i${esc(tid(t.key,x))}" ${at}><span>${esc(x)}</span><b>${n}</b></button><button type="button" data-do="dec" data-fk="d${esc(tid(t.key,x))}" ${at} aria-label="${tr('less',esc(x))}"${n?'':' disabled style="visibility:hidden"'}>−</button>`)
-          +'</div>'
-    }).join('')+
-    `<form class="ta" data-addl="${k}"><input data-own="${k}" aria-label="${esc(t.name)}: ${tr(ed?'ln':'own')}" placeholder="${tr(ed?'ln':'own')}" autocomplete="off"><button>${tr('addl')}</button></form>`+(ed?`<button type="button" data-do="rmt" data-k2="${k}" style="margin-top:8px">${tr('rmt')}</button>`:'')}).join('')+
-    (ed?`<form class="ta nt" data-addt><input aria-label="${tr('tnew')}" placeholder="${tr('tnew')}"><input aria-label="${tr('tc')}" placeholder="${tr('tc')}" maxlength="5"><button>${tr('addl')}</button></form>`:'');
-  for(const[k,v]of typed){const e=$('tops').querySelector(`[data-own="${k}"]`);if(e)e.value=v}
-  if(fo!==undefined)$('tops').querySelector(`[data-own="${fo}"]`)?.focus();
-  if(fk)$('tops').querySelector(`[data-fk="${fk}"]`)?.focus();
+  e.scrollLeft=x;
+}
+/* one subheading with its lines. mine: its counts */
+function topicBox(t,mine){
+  if(t.hidden&&!mine.length)return'';
+  const k=esc(t.key),off=n=>n?'':' disabled style="visibility:hidden"',own=tr(ed?'ln':'own');
+  const head=ed
+    ?`<div class="te"><input data-tn="${k}" aria-label="${tr('tn')}" value="${esc(t.name)}">`
+      +`<input data-tc="${k}" aria-label="${tr('tc')}" maxlength="5" value="${esc(t.code)}"></div>`
+    :`<div class="th"><h3 data-h="${k}">${esc(t.name)}</h3>`
+      +`<button type="button" data-do="clr" data-k2="${k}" aria-label="${tr('ctl',esc(t.name))}"${off(mine.length)}>${tr('ct')}</button></div>`;
+  const row=x=>{
+    const n=mine.find(v=>v.text===x)?.n||0,at=`data-k2="${k}" data-x="${esc(x)}"`,fk=esc(tid(t.key,x));
+    return`<div class="tl">`+(ed
+      ?`<span>${esc(x)}</span><button type="button" data-do="rml" ${at} aria-label="${tr('rm',esc(x))}">×</button>`
+      :`<button type="button" class="inc${n?' on':''}" data-do="inc" data-fk="i${fk}" ${at}><span>${esc(x)}</span><b>${n}</b></button>`
+        +`<button type="button" data-do="dec" data-fk="d${fk}" ${at} aria-label="${tr('less',esc(x))}"${off(n)}>−</button>`)+'</div>'
+  };
+  return head+[...new Set([...t.lines,...mine.map(v=>v.text)])].map(row).join('')
+    +`<form class="ta" data-addl="${k}"><input data-own="${k}" aria-label="${esc(t.name)}: ${own}" placeholder="${own}" autocomplete="off">`
+    +`<button>${tr('addl')}</button></form>`
+    +(ed?`<button type="button" data-do="rmt" data-k2="${k}" style="margin-top:8px">${tr('rmt')}</button>`:'')
+}
+/* the tabs too. While a line is being typed here the list is left alone, unless force */
+function counts(force){
+  paintTabs();const ty=tallies(),e=$('tops'),a=document.activeElement;
+  $('qe').textContent=tr(ed?'qd':'qe');$('qc').hidden=ed;$('qc').disabled=!ty.length;paintJump(ty);
+  if(!force&&a?.tagName==='INPUT'&&e.contains(a))return spy();
+  const fk=e.contains(a)&&a.dataset.fk,typed=[...e.querySelectorAll('[data-own]')].map(e=>[e.dataset.own,e.value]),fo=a?.dataset?.own;
+  e.innerHTML=topics().map(t=>topicBox(t,ty.filter(v=>v.topic===t.key))).join('')
+    +(ed?`<form class="ta nt" data-addt><input aria-label="${tr('tnew')}" placeholder="${tr('tnew')}">`
+      +`<input aria-label="${tr('tc')}" placeholder="${tr('tc')}" maxlength="5"><button>${tr('addl')}</button></form>`:'');
+  for(const[k,v]of typed){const o=e.querySelector(`[data-own="${k}"]`);if(o)o.value=v}
+  if(fo!==undefined)e.querySelector(`[data-own="${fo}"]`)?.focus();
+  if(fk)e.querySelector(`[data-fk="${fk}"]`)?.focus();
   spy();
 }
+$('qe').addEventListener('click',()=>{ed=!ed;counts(true)});
+/* Undo adds the old counts back, so taps made in between stay */
+const clearN=(vs,m)=>{const o=vs.flatMap(v=>recsOf(v.topic,v.text));if(!o.length)return;o.forEach(([i])=>put(i,null));commit();counts(true);
+  toast(m,()=>{o.forEach(([i,v])=>put(i,{...v,n:v.n+(L.items[i]?.n||0)}));commit();counts(true)})};
+$('qc').addEventListener('click',()=>clearN(tallies(),tr('cad')));
+/* adds to this browser's own count of a line. What it is short of when taking away comes off the other records */
+const addN=(k,x,by)=>{
+  const id=tid(k,x);let n=(L.items[id]?.n||0)+by;if(n>0)return put(id,{kind:'tally',comp:L.cur,topic:k,text:x,n});if(L.items[id])put(id,null);
+  for(const[i,v]of recsOf(k,x)){if(!n)break;const m=Math.min(-n,v.n);put(i,v.n>m?{...v,n:v.n-m}:null);n+=m}};
+$('tops').addEventListener('click',e=>{
+  const b=e.target.closest('button'),s=b?.dataset;if(!s?.do)return;const t=topics().find(t=>t.key===s.k2);
+  if(s.do==='inc'||s.do==='dec'){needComp();addN(s.k2,s.x,s.do==='inc'?1:-1);commit();return counts(true)}
+  if(s.do==='clr')return clearN(tallies().filter(v=>v.topic===s.k2),tr('ctd',t.name));
+  if(s.do==='rml'){
+    const o=recsOf(s.k2,s.x),ls=t.lines;saveTopic(t,{lines:ls.filter(x=>x!==s.x)});o.forEach(([i])=>put(i,null));commit();counts(true);
+    toast(tr('rmd'),()=>{saveTopic(t,{lines:ls});o.forEach(([i,v])=>put(i,v));commit();counts(true)})
+  }
+  if(s.do==='rmt'){
+    if(tallies().some(v=>v.topic===s.k2)||incs().some(i=>i.topic===s.k2))return toast(tr('used'));saveTopic(t,{hidden:true});commit();
+    counts(true);toast(tr('rmd'),()=>{saveTopic(t,{hidden:false});commit()})
+  }
+});
+$('jump').addEventListener('click',e=>{
+  const k=e.target.closest('button')?.dataset.j;if(!k)return;heads().find(x=>hk(x)===k)?.scrollIntoView();jk=k;jy=scrollY;spy()
+});
+const taken=(c,k)=>['a','c'].includes(c.toLowerCase())||topics().some(t=>!t.hidden&&t.key!==k&&t.code.toLowerCase()===c.toLowerCase());
+$('tops').addEventListener('change',e=>{const{tn,tc}=e.target.dataset,k=tn||tc;if(!k)return;const v=e.target.value.trim(),t=topics().find(t=>t.key===k);
+  if(!v||tc&&taken(v,k)){e.target.value=tn?t.name:t.code;return v&&toast(tr('dup'))}saveTopic(t,tn?{name:v}:{code:v});commit()});
+$('tops').addEventListener('submit',e=>{e.preventDefault();const f=e.target,[a,c]=f.querySelectorAll('input'),v=a.value.trim();if(!v)return a.focus();
+  if(f.dataset.addl){
+    const k=f.dataset.addl,t=topics().find(t=>t.key===k),x=[...t.lines,...tallies().filter(z=>z.topic===k).map(z=>z.text)]
+        .find(l=>l.toLowerCase()===v.toLowerCase())||v;
+    if(!ed)needComp();if(!t.lines.includes(x))saveTopic(t,{lines:[...t.lines,x]});if(!ed)addN(k,x,1);
+    a.value='';commit();counts(true);if(!ed)toast(`${x} (${sumOf(k,x)})`)}
+  else{
+    let code=c.value.trim()||v.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,3);
+    if(taken(code)){if(c.value.trim())return toast(tr('dup'));let n=98;while(taken(code+String.fromCharCode(n)))n++;code+=String.fromCharCode(n)}
+    const all=topics();saveTopic({key:uidgen(),name:v,code,lines:[],ord:all[all.length-1].ord+1,hidden:false});commit();counts(true)}
+});
+/* form */
+function chips(){
+  const b=(at,x)=>`<button type="button" ${at}>${x}</button>`,row=(id,a,f)=>{$(id).innerHTML=a.map(f).join('')};
+  row('evs',EV,e=>b(`data-ev="${e[0]}" title="${e[1]}"`,`<i class="cubing-icon ${e[0]==='fto'?'unofficial':'event'}-${e[0]}" aria-hidden="true"></i>${e[2]}`));
+  row('rds',RD,r=>b(`data-rd="${r[0]}"`,r[1]));
+  row('ats',AT,a=>b(`data-att="${a}"${a[0]==='E'?` title="Extra attempt ${a[1]}"`:''}`,a));
+  row('pres',PRE,(p,n)=>b(`data-pre="${n}"`,lx(p[0])));
+  row('acts',[...ACT,0],(p,n)=>p?b(`data-act="${n}"`,lx(p[0])):b('id="acw"',tr('aw')));
+  row('dest',DE,x=>b(`data-dest="${x[0]}" data-t="${x[0]}"`,`${lx(x[1])}<small>${lx(x[2])}</small>`));
+}
+const texts=[...document.querySelectorAll('[data-k]')];
+function people(){
+  const row=(m,n)=>{
+    const lab=(k,x)=>`<label class="lab" for="m-${k}-${n}">${x}</label>`,at=k=>`id="m-${k}-${n}" data-m="${k}" data-n="${n}"`;
+    return`<div class="pp"><div>${lab('name',tr('pn',n+2))}<div class="pf"><input ${at('name')} autocomplete="off" value="${esc(m.name)}"></div></div>`
+      +`<div>${lab('wid','WCA ID')}<input ${at('wid')} maxlength="10" autocomplete="off" spellcheck="false" value="${esc(m.wid)}"></div>`
+      +`<div>${lab('att',tr('pa'))}<select ${at('att')}><option value="">${tr('same')}</option>`
+      +AT.map(a=>`<option value="${a}"${m.att===a?' selected':''}>${a}</option>`).join('')+'</select></div>'
+      +`<div style="align-self:end"><button type="button" data-rmp="${n}">${tr('pr')}</button></div></div>`
+  };
+  $('more').innerHTML=d.more.map(row).join('');
+}
+const topicChips=()=>{
+  $('topc').innerHTML=topics().filter(t=>!t.hidden||t.key===d.topic).map(t=>`<button type="button" data-topic="${esc(t.key)}">${esc(t.name)}</button>`)
+      .join('')+`<button type="button" data-topic="other">${tr('oth')}</button>`
+};
 /* Events that the open competition does not hold, known when it came from the WCA website. An incident being edited keeps the event it has */
 function paintEv(){
   const evs=L.items[L.cur]?.evs,off=e=>!!evs?.length&&!evs.includes(e);let any=false;
@@ -1053,7 +1188,7 @@ function paint(){
   document.querySelectorAll('[data-act]').forEach(b=>b.setAttribute('aria-pressed',d.act.includes(ACT[b.dataset.act][1])));
   for(const k of['wrc','wic','open'])$(k).checked=!!d[k];
   $('mfb').hidden=d.dest!=='fb';$('mcm').hidden=d.dest!=='common';$('mwic').hidden=d.dest!=='wic';$('wicn').hidden=!d.wic;
-  $('widw').hidden=!d.wid||/^\d{4}[A-Z]{4}\d{2}$/.test(d.wid);
+  $('widw').hidden=!d.wid||isWid(d.wid);
   $('regs').innerHTML=d.regs.map(r=>`<div class="reg"><b>${esc(r)}</b><span>${esc(RT[r]||'')}</span><button type="button" data-rm="${esc(r)}" aria-label="${tr('rm',esc(r))}">×</button></div>`)
       .join('');
   growAll();
@@ -1078,47 +1213,6 @@ $('more').addEventListener('input',e=>{
   const{m,n}=e.target.dataset;if(m==='wid')e.target.value=e.target.value.toUpperCase();d.more[n][m]=e.target.value;paintH();paintBar();keep()
 });
 $('addp').addEventListener('click',()=>{d.more.push({name:'',wid:'',att:''});people();paintEv();keep();$('m-name-'+(d.more.length-1)).focus()});
-for(const k of['f','q','r'])$('tab'+k).addEventListener('click',()=>goTab(k));NQ.addEventListener('change',sides);
-$('qe').addEventListener('click',()=>{ed=!ed;counts(true)});
-const needComp=()=>{if(!L.items[L.cur])newComp(tr('t2'))};
-/* Undo adds the old counts back, so taps made in between stay */
-const clearN=(vs,m)=>{const o=vs.flatMap(v=>recsOf(v.topic,v.text));if(!o.length)return;o.forEach(([i])=>put(i,null));commit();counts(true);
-  toast(m,()=>{o.forEach(([i,v])=>put(i,{...v,n:v.n+(L.items[i]?.n||0)}));commit();counts(true)})};
-$('qc').addEventListener('click',()=>clearN(tallies(),tr('cad')));
-/* adds to this browser's own count of a line. What it is short of when taking away comes off the other records */
-const addN=(k,x,by)=>{
-  const id=tid(k,x);let n=(L.items[id]?.n||0)+by;if(n>0)return put(id,{kind:'tally',comp:L.cur,topic:k,text:x,n});if(L.items[id])put(id,null);
-  for(const[i,v]of recsOf(k,x)){if(!n)break;const m=Math.min(-n,v.n);put(i,v.n>m?{...v,n:v.n-m}:null);n+=m}};
-$('tops').addEventListener('click',e=>{
-  const b=e.target.closest('button'),s=b?.dataset;if(!s?.do)return;const t=topics().find(t=>t.key===s.k2);
-  if(s.do==='inc'||s.do==='dec'){needComp();addN(s.k2,s.x,s.do==='inc'?1:-1);commit();return counts(true)}
-  if(s.do==='clr')return clearN(tallies().filter(v=>v.topic===s.k2),tr('ctd',t.name));
-  if(s.do==='rml'){
-    const o=recsOf(s.k2,s.x),ls=t.lines;saveTopic(t,{lines:ls.filter(x=>x!==s.x)});o.forEach(([i])=>put(i,null));commit();counts(true);
-    toast(tr('rmd'),()=>{saveTopic(t,{lines:ls});o.forEach(([i,v])=>put(i,v));commit();counts(true)})
-  }
-  if(s.do==='rmt'){
-    if(tallies().some(v=>v.topic===s.k2)||incs().some(i=>i.topic===s.k2))return toast(tr('used'));saveTopic(t,{hidden:true});commit();
-    counts(true);toast(tr('rmd'),()=>{saveTopic(t,{hidden:false});commit()})
-  }
-});
-$('jump').addEventListener('click',e=>{
-  const k=e.target.closest('button')?.dataset.j;if(!k)return;heads().find(x=>hk(x)===k)?.scrollIntoView();jk=k;jy=scrollY;spy()
-});
-const taken=(c,k)=>['a','c'].includes(c.toLowerCase())||topics().some(t=>!t.hidden&&t.key!==k&&t.code.toLowerCase()===c.toLowerCase());
-$('tops').addEventListener('change',e=>{const{tn,tc}=e.target.dataset,k=tn||tc;if(!k)return;const v=e.target.value.trim(),t=topics().find(t=>t.key===k);
-  if(!v||tc&&taken(v,k)){e.target.value=tn?t.name:t.code;return v&&toast(tr('dup'))}saveTopic(t,tn?{name:v}:{code:v});commit()});
-$('tops').addEventListener('submit',e=>{e.preventDefault();const f=e.target,[a,c]=f.querySelectorAll('input'),v=a.value.trim();if(!v)return a.focus();
-  if(f.dataset.addl){
-    const k=f.dataset.addl,t=topics().find(t=>t.key===k),x=[...t.lines,...tallies().filter(z=>z.topic===k).map(z=>z.text)]
-        .find(l=>l.toLowerCase()===v.toLowerCase())||v;
-    if(!ed)needComp();if(!t.lines.includes(x))saveTopic(t,{lines:[...t.lines,x]});if(!ed)addN(k,x,1);
-    a.value='';commit();counts(true);if(!ed)toast(`${x} (${sumOf(k,x)})`)}
-  else{
-    let code=c.value.trim()||v.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,3);
-    if(taken(code)){if(c.value.trim())return toast(tr('dup'));let n=98;while(taken(code+String.fromCharCode(n)))n++;code+=String.fromCharCode(n)}
-    const all=topics();saveTopic({key:uidgen(),name:v,code,lines:[],ord:all[all.length-1].ord+1,hidden:false});commit();counts(true)}
-});
 const toggleText=(k,s)=>{d[k]=d[k].includes(s)?d[k].replace(s,'').replace(/ {2,}/g,' ').trim():(d[k].trim()+' '+s).trim();$(k).value=d[k]};
 const addRegs=a=>{for(const r of a||[])if(!d.regs.includes(r))d.regs.push(r)};
 for(const e of texts)e.addEventListener('input',()=>{
@@ -1209,6 +1303,7 @@ function toast(m,u,sf,lb){
 /* a tap on the message puts it away: on phones it lies over the "Goes in" line */
 $('toast').addEventListener('click',e=>{if(!e.target.closest('button'))$('toast').hidden=true});
 $('toast').lastElementChild.addEventListener('click',()=>{const u=undo;$('toast').hidden=true;u?.()});
+const needComp=()=>{if(!L.items[L.cur])newComp(tr('t2'))};
 const newComp=(n,c)=>{const id=uidgen();put(id,{kind:'comp',name:n,at:new Date().toISOString(),...(c&&{wca:c.id,evs:c.evs})});L.cur=id};
 $('save').addEventListener('click',()=>{
   if(waitPic())return;
@@ -1291,12 +1386,26 @@ function paintC(cs=comps()){
   if($('cbox').parentElement!==to){if(first&&cp.open)cp.close();to.append($('cbox'))}
   if(pm&&!L.items[pm.id])pm=null;
   const b=(a,t,c)=>`<button type="button" data-ca="${a}"${c?` class="${c}"`:''}>${tr(t)}</button>`;
-  const step=(id,c)=>{const n=every(id).length,m=tallies(id).reduce((a,v)=>a+v.n,0),u=unsaved(id),ph=picN(id);
-    return pm.m==='ren'?`<form class="cm"><input aria-label="${tr('cn1')}" autocomplete="off" value="${esc(c.name)}"><button>${tr('ok')}</button>${b('no','cancel')}</form>`
-    :pm.m==='del'?`<div class="cm" role="alertdialog" aria-labelledby="cask"><p id="cask">${esc(tr('dq',c.name)+' '+[n&&tr('dq1',n),m&&tr('dq2',m)].filter(Boolean).join(', '))}</p>${b('no','cancel')}${b('del2','cdel','dng')}</div>`
-    :pm.m==='end'?`<div class="cm" role="alertdialog" aria-labelledby="cask"><p id="cask">${esc(tr('eq',c.name))}</p><div class="ean">${[[todos(id).length,'en1'],[noAct(id).length,'en2'],[incs(id).filter(i=>i.open).length,'en3'],[unsent(id).length,'en5'],[u,'en4']].filter(x=>x[0]).map(x=>`<div><b>${x[0]}</b><span>${tr(x[1])}</span></div>`).join('')}</div>${ph?`<label class="chk"><input type="checkbox"><span>${tr('eq2',ph)}</span></label>`:''}${u?b('bk','ebk','pri')+b('end2','ecl'):b('end2','cend','pri')}${b('no','cancel')}</div>`
-    :`<div class="cm">${b('ren','cren')}${b('end',c.done?'cre':'cend')}${b('del','cdel','del')}</div>`};
-  const row=([id,c])=>`<div class="cr" data-c="${esc(id)}"><div class="crr"><button type="button" class="cn" data-ca="go"${id===L.cur?' aria-current="true"':''}>${esc(c.name)}<span class="hint">${tr('dq1',incs(id).length)}</span></button><button type="button" class="cd" data-ca="menu" aria-expanded="${pm?.id===id}" aria-label="${esc(tr('cmn',c.name))}">⋯</button></div>${pm?.id===id?step(id,c):''}</div>`;
+  /* what is under a competition whose menu is open */
+  const step=(id,c)=>{
+    const ask=(q,x)=>`<div class="cm" role="alertdialog" aria-labelledby="cask"><p id="cask">${esc(q)}</p>${x}</div>`;
+    if(pm.m==='ren')return`<form class="cm"><input aria-label="${tr('cn1')}" autocomplete="off" value="${esc(c.name)}"><button>${tr('ok')}</button>${b('no','cancel')}</form>`;
+    if(pm.m==='del'){
+      const n=every(id).length,m=tallies(id).reduce((a,v)=>a+v.n,0);
+      return ask(tr('dq',c.name)+' '+[n&&tr('dq1',n),m&&tr('dq2',m)].filter(Boolean).join(', '),b('no','cancel')+b('del2','cdel','dng'))
+    }
+    if(pm.m==='end'){
+      const u=unsaved(id),ph=picN(id),left=[[todos(id).length,'en1'],[noAct(id).length,'en2'],[incs(id).filter(i=>i.open).length,'en3'],[unsent(id).length,'en5'],[u,'en4']];
+      return ask(tr('eq',c.name),`<div class="ean">${left.filter(x=>x[0]).map(x=>`<div><b>${x[0]}</b><span>${tr(x[1])}</span></div>`).join('')}</div>`
+        +(ph?`<label class="chk"><input type="checkbox"><span>${tr('eq2',ph)}</span></label>`:'')
+        +(u?b('bk','ebk','pri')+b('end2','ecl'):b('end2','cend','pri'))+b('no','cancel'))
+    }
+    return`<div class="cm">${b('ren','cren')}${b('end',c.done?'cre':'cend')}${b('del','cdel','del')}</div>`
+  };
+  const row=([id,c])=>`<div class="cr" data-c="${esc(id)}"><div class="crr">`
+    +`<button type="button" class="cn" data-ca="go"${id===L.cur?' aria-current="true"':''}>${esc(c.name)}<span class="hint">${tr('dq1',incs(id).length)}</span></button>`
+    +`<button type="button" class="cd" data-ca="menu" aria-expanded="${pm?.id===id}" aria-label="${esc(tr('cmn',c.name))}">⋯</button></div>`
+    +(pm?.id===id?step(id,c):'')+'</div>';
   const shut=cs.filter(([,c])=>c.done),h=cs.filter(([,c])=>!c.done).map(row).join('')+(shut.length?`<h3>${tr('cgr')}</h3>`+shut.map(row).join(''):'');
   if(h!==ch)$('clist').innerHTML=ch=h;
   paintW();
@@ -1347,10 +1456,10 @@ const addComp=(n,c)=>{const o=comps().find(([,v])=>!v.wca&&T.t2.includes(v.name)
   put(o[0],{...o[1],name:n,...(c&&{wca:c.id,evs:c.evs})});L.cur=o[0];opened();toast(tr('watt',n),()=>{if(L.items[o[0]]){put(o[0],o[1]);commit()}})};
 $('cform').addEventListener('submit',e=>{e.preventDefault();const n=$('cname').value.trim();if(!n)return $('cname').focus();$('cname').value='';addComp(n)});
 /* A Delegate's announced competitions, from the public WCA API: no sign-in */
-const WAPI='https://www.worldcubeassociation.org/api/v0/competitions?include_cancelled=false&';
+const askWca=(path,ms)=>fetch(WCA+'api/'+path,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(ms)});
 let W=null,wn=0,wh='',wAt=0;
 const wday=c=>{
-  const f=new Intl.DateTimeFormat(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),a=new Date(c.from),b=new Date(c.to);
+  const f=new Intl.DateTimeFormat(locale(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}),a=new Date(c.from),b=new Date(c.to);
   return c.from===c.to?f.format(a):f.formatRange(a,b)
 };
 /* the same competition may have been typed in by hand before */
@@ -1364,10 +1473,11 @@ const wtie=(id,c)=>{
   put(id,{...v,wca:c.id,evs:c.evs.length?c.evs:v.evs||[]});return true
 };
 function paintW(){
-  const row=c=>`<button type="button" data-c="${esc(c.id)}"><b>${esc(c.name)}</b><span class="hint">${esc(wday(c))}${wfind(c)?' · '+tr('whas'):''}</span></button>`;
+  const row=c=>`<button type="button" data-c="${esc(c.id)}"><b>${esc(c.name)}</b>`
+    +`<span class="hint">${esc(wday(c))}${wfind(c)?' · '+tr('whas'):''}</span></button>`;
   const part=(k,a,n)=>a.length?`<h4>${esc(tr(k,n))}</h4>`+a.map(row).join(''):'';
-  const h=!W?'':W.msg?`<p role="status">${esc(tr(W.msg,W.me))}</p>`:part('wfut',W.fut)
-      +(W.past.length?`<details${W.fut.length?'':' open'}><summary>${esc(tr(W.more?'wpastn':'wpast',W.past.length))}</summary>${W.past.map(row).join('')}</details>`:'');
+  const past=()=>`<details${W.fut.length?'':' open'}><summary>${esc(tr(W.more?'wpastn':'wpast',W.past.length))}</summary>${W.past.map(row).join('')}</details>`;
+  const h=!W?'':W.msg?`<p role="status">${esc(tr(W.msg,W.me))}</p>`:part('wfut',W.fut)+(W.past.length?past():'');
   /* a saved WCA ID is not asked for again */
   const has=!!L.opt.me&&!wed&&!!W&&!['wbad','wno'].includes(W.msg);$('wform').hidden=has;$('wme2').hidden=!has;
   if(has)$('wme2').firstElementChild.textContent=tr('wyou',L.opt.me);
@@ -1376,11 +1486,11 @@ function paintW(){
 async function getW(){
   const me=$('wme').value.trim().toUpperCase(),n=++wn,show=w=>{if(n===wn){W=w;paintW()}};
   $('wme').value=me;
-  if(!/^\d{4}[A-Z]{4}\d{2}$/.test(me)){show({msg:'wbad'});return $('wme').focus()}
+  if(!isWid(me)){show({msg:'wbad'});return $('wme').focus()}
   show({msg:'wload'});
   const t=new Date(),day=x=>toInput(x).slice(0,10),today=day(t);t.setDate(t.getDate()-1);
   const get=async q=>{
-    const r=await fetch(WAPI+'delegate='+me+'&'+q,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+    const r=await askWca('v0/competitions?include_cancelled=false&delegate='+me+'&'+q,20000);
     if(r.status===422||r.status===404)throw 'wno';if(!r.ok)throw 0;
     const a=(await r.json()).filter(c=>c&&/^\w{1,100}$/.test(c.id)&&typeof c.name==='string'&&[c.start_date,c.end_date].every(x=>/^\d{4}-\d\d-\d\d$/.test(x)))
         .map(c=>({id:c.id,name:c.name.slice(0,300),from:c.start_date,to:c.end_date,evs:evIds(c.event_ids)}));
@@ -1407,10 +1517,8 @@ const autoGrp=()=>{if(d.grp&&d.grp!==grpAuto)return;$('grp').value=d.grp=grpAuto
 const wcaOf=()=>L.items[L.cur]?.wca||'',loadP=()=>{try{P=JSON.parse(localStorage.getItem(PKEY))||{}}catch{}};
 function paintP(){
   const c=wcaOf(),l=P[c],bar=$('pst');bar.hidden=!c;
-  bar.firstElementChild.textContent=pbusy===c?tr('pl0'):l?.p
-      ?(l.p.length?tr('pl1',l.p.length)+(Object.keys(l.g||{}).length?' '+tr('plg'):'')+' · '
-      +new Date(l.at).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('pl2')):perr===c
-      ?tr('plx'):'';
+  const says=()=>l.p.length?tr('pl1',l.p.length)+(Object.keys(l.g||{}).length?' '+tr('plg'):'')+' · '+when(l.at):tr('pl2');
+  bar.firstElementChild.textContent=pbusy===c?tr('pl0'):l?.p?says():perr===c?tr('plx'):'';
   $('prel').hidden=pbusy===c;
 }
 const putP=(c,x)=>{loadP();const used=new Set(comps().map(([,v])=>v.wca));used.add(c);
@@ -1422,8 +1530,7 @@ async function getX(c,force){
   if(!c||xbusy.has(c)||!force&&Date.now()-(P[c]?.xat||0)<432e5)return;
   xbusy.add(c);
   const get=async(q,ms)=>{
-    const r=await fetch('https://www.worldcubeassociation.org/api/v0/competitions/'+c+'/'+q,
-        {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(ms)});
+    const r=await askWca('v0/competitions/'+c+'/'+q,ms);
     if(!r.ok)throw 0;return r.json()
   };
   const kids=s=>(s?.venues||[]).flatMap(v=>v.rooms||[]).flatMap(r=>r.activities||[]).flatMap(a=>a.childActivities||[]);
@@ -1446,12 +1553,11 @@ async function getP(force){
   if(!c||pbusy===c||!force&&Date.now()-(P[c]?.at||0)<432e5)return paintP();
   pbusy=c;perr='';paintP();
   try{
-    const r=await fetch('https://www.worldcubeassociation.org/api/v1/competitions/'+c+'/registrations',
-        {credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)});
+    const r=await askWca('v1/competitions/'+c+'/registrations',45000);
     if(!r.ok)throw 0;
     const j=await r.json();if(!Array.isArray(j))throw 0;
     const p=j.filter(x=>typeof x?.user?.name==='string').slice(0,5000)
-        .map(({user:u,registrant_id:n})=>[u.name.slice(0,200),/^\d{4}[A-Z]{4}\d{2}$/.test(u.wca_id)?u.wca_id:'',num(n)]);
+        .map(({user:u,registrant_id:n})=>[u.name.slice(0,200),isWid(u.wca_id)?u.wca_id:'',num(n)]);
     putP(c,{at:Date.now(),p});
   }catch{perr=c;if(force)toast(tr('plx'))}
   if(pbusy===c)pbusy='';paintP();
@@ -1474,8 +1580,8 @@ function closeP(){pfld=null;pbox.remove()}
 function showP(f){
   const h=findP(f.value);if(!h.length)return closeP();
   pfld=f;
-  pbox.innerHTML=h.map(x=>`<button type="button" data-pn="${esc(x[0])}" data-pw="${esc(x[1])}">${esc(x[0])}<span class="hint">${esc((x[2]?'#'+x[2]+' · ':'')+(x[1]||tr('pnew')))}</span></button>`)
-      .join('');
+  pbox.innerHTML=h.map(([n,wid,no])=>`<button type="button" data-pn="${esc(n)}" data-pw="${esc(wid)}">${esc(n)}`
+    +`<span class="hint">${esc((no?'#'+no+' · ':'')+(wid||tr('pnew')))}</span></button>`).join('');
   f.parentElement.append(pbox);pbox.scrollTop=0;
 }
 const isNm=e=>e.id==='name'||e.dataset?.m==='name',mateOf=f=>f.id==='name'?[d,$('wid')]:[d.more[f.dataset.n],$('m-wid-'+f.dataset.n)];
@@ -1554,7 +1660,7 @@ $('shc').addEventListener('click',async()=>{
 });
 /* backup: every saved record in one JSON file */
 const APP='wca-incident-log';
-const bkText=()=>L.bk?tr('bkl',new Date(L.bk).toLocaleString(lang==='th'?'th-TH':'en-GB',{dateStyle:'medium',timeStyle:'short'})):tr('bkn'),
+const bkText=()=>L.bk?tr('bkl',when(L.bk,{dateStyle:'medium',timeStyle:'short'})):tr('bkn'),
     lastBk=()=>{$('bkl').textContent=bkText();paintBk()};
 /* true when a file was made */
 async function backup(){
