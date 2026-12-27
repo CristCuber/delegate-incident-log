@@ -21,6 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans
 h1,h2{font-family:Kanit,"Noto Sans Thai",sans-serif;font-weight:600;line-height:1.15;margin:0}
 h1{font-size:clamp(28px,5vw,40px)}h2{font-size:24px}
 p{margin:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* The open competition stays in sight, so an incident does not go to another one */
 header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px max(4vw,16px)}
 header>.in{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;min-height:44px}
@@ -59,7 +60,7 @@ button{min-height:44px;padding:6px 14px;border:1.5px solid var(--edge);border-ra
 button:hover{border-color:currentColor}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 2px #12151c}
 input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--edge);border-radius:6px;background:var(--bg);color:var(--ink)}
-textarea{resize:vertical;display:block}
+textarea{resize:vertical;display:block}#what,#act{resize:none}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--link);flex:none;margin:0}
 ::placeholder{color:var(--soft);opacity:1}
 fieldset{border:0;padding:0;margin:22px 0 0}
@@ -105,6 +106,10 @@ legend,.lab{font-weight:600;padding:0;margin-bottom:8px;display:block}
 .save .pri{flex:1;min-height:52px;font-size:18px}
 .lh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:24px}.tabs button{min-height:50px;font-weight:600;border-radius:6px 0 0 6px}.tabs button+button{border-radius:0 6px 6px 0;border-left:0}.tabs [aria-pressed=true]{background:var(--yel);color:#12151c;border-color:var(--yel)}
+/* Report: the incidents or the text, one at a time. The other one is a press away however long the list is */
+.seg{display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px}.seg button{min-height:50px;font-weight:600;border-radius:6px 0 0 6px}.seg button+button{border-radius:0 6px 6px 0;border-left:0}.seg [aria-pressed=true]{background:var(--yel);color:#12151c;border-color:var(--yel)}
+[data-view=t] :is(#list,#bkc),body:not([data-view=t]) #report{display:none}
+@media(min-width:960px){.seg{position:sticky;top:64px;z-index:3;background:var(--bg);margin:-10px 0 2px;padding:10px 0}.right :is(button,input,a,#warns,#list,#trb){scroll-margin-top:70px}}
 #tabr{display:none}#rn{background:#c3161c;color:#fff;font-size:13px;line-height:20px;min-width:20px;padding:0 6px;margin-inline-start:7px;border-radius:10px;display:inline-block}
 /* One column: three pages under tabs that stay in view. NQ in the script has the same width */
 @media(max-width:959px){
@@ -120,8 +125,8 @@ html{scroll-padding-top:118px}.left{display:contents}header{height:54px;padding-
 #later{min-width:122px;min-height:52px;font-weight:600;border-color:var(--ink);padding:6px 10px}
 #goes,#acw{display:none}.sbt{display:flex;gap:8px;flex:1}
 #warns{border:1.5px solid var(--red);border-radius:6px;padding:4px 14px;margin-bottom:12px}#warns button{display:flex;gap:12px;align-items:center;width:100%;min-height:48px;border:0;background:none;padding:6px 0;text-align:start;line-height:1.35}#warns span{flex:1;color:var(--red);font-weight:500}#warns:empty{display:none}#wtg i::after{content:"";display:inline-block;width:8px;height:8px;margin-inline-start:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}#wtg[aria-expanded=true] i::after{transform:translateY(1px) rotate(225deg)}
-#bkc{display:flex;gap:12px;align-items:center;border-radius:6px;padding:12px 14px;background:var(--fill);line-height:1.35;margin-bottom:28px}#bkc.on{background:var(--yel);color:#12151c}#bkc div{flex:1}#bkc b{display:block;font-weight:600}#bkc span{font-size:14px}#bkc button{font-weight:600;flex:none}#bkc.on button{background:#fff;border-color:#12151c}
-#cbar .pri{flex:1 1 auto}
+#bkc{display:flex;gap:12px;align-items:center;border-radius:6px;padding:12px 14px;background:var(--fill);line-height:1.35}#bkc.on{background:var(--yel);color:#12151c}#bkc div{flex:1}#bkc b{display:block;font-weight:600}#bkc span{font-size:14px}#bkc button{font-weight:600;flex:none}#bkc.on button{background:#fff;border-color:#12151c}
+#cbar .pri{flex:1 1 auto}#cdsk{margin-top:8px}#cnm{display:none}#bkd{max-width:70ch}#bkd summary{cursor:pointer;color:var(--link);width:fit-content;padding:10px 0;min-height:44px}
 #jot{border:0;border-radius:12px;padding:20px 16px 16px;width:min(520px,calc(100vw - 24px));max-width:none;background:var(--bg);color:var(--ink)}#jot::backdrop{background:#12151c99}#jot .lh{align-items:baseline;margin-bottom:12px}#jot label{font:600 22px/1.2 Kanit,"Noto Sans Thai",sans-serif}#jt{height:120px;font-size:18px;resize:none}#jot .sbt{margin-top:12px}#jot .sbt button{min-height:52px;font-weight:600}#jot .pri{flex:1;font-size:18px}
 h3{font:600 18px/1.3 Kanit,"Noto Sans Thai",sans-serif;margin:24px 0 8px}
 .bkb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -151,8 +156,9 @@ h3{font:600 18px/1.3 Kanit,"Noto Sans Thai",sans-serif;margin:24px 0 8px}
 .hit{animation:hit 2.4s}@keyframes hit{0%,75%{--h:color-mix(in srgb,var(--yel) 24%,var(--bg));background:var(--h);box-shadow:0 0 0 6px var(--h);outline:2px solid var(--yel);outline-offset:6px}}
 .item .b button{font-size:14px}.item .del{margin-inline-start:auto}
 .empty{background:var(--fill);border-radius:6px;padding:20px;margin-top:14px}
-.rep{margin-top:48px}.right>#cbar{position:sticky;bottom:0;background:var(--bg);border-top:1.5px solid var(--line);padding:12px 0;margin-top:16px;z-index:2}.right>#cbar button{min-height:52px;font-size:18px}
-pre{margin:12px 0 0;background:var(--fill);border-radius:6px;padding:16px;font:14px/1.6 ui-monospace,Menlo,Consolas,"IBM Plex Sans Thai",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow-y:auto}
+.right>#cbar{position:sticky;bottom:0;background:var(--bg);border-top:1.5px solid var(--line);padding:0 0 12px;margin-top:16px;z-index:2;row-gap:4px}.right>#cbar button{min-height:52px;font-size:18px}
+.right>#cbar #cnm{display:flex;flex:1 1 100%;align-items:center;gap:12px;min-height:48px}#cnm span{flex:1;line-height:1.35}.right>#cbar #cnc{min-height:48px;padding:0 0 0 14px;border:0;background:none;color:var(--link);font-size:15px;font-weight:500}[data-view=t] #cnc{display:none}
+pre{margin:12px 0 0;background:var(--fill);border-radius:6px;padding:16px;font:14px/1.6 ui-monospace,Menlo,Consolas,"IBM Plex Sans Thai",monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow-y:auto}@media(max-width:959px){pre{max-height:none}}
 .warn{color:var(--red);font-weight:500;margin-top:10px}
 .fld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
 .fld b{font-size:20px}#mailf .sh{grid-column:1/-1;margin-top:4px}
@@ -183,11 +189,11 @@ main{padding:14px 16px 48px;gap:36px}.tabs{margin:-14px -16px 14px}
 #toast{left:0;right:0;bottom:74px;transform:none;width:auto;max-width:none;min-height:48px;padding:0 16px;border-radius:0;pointer-events:auto}#toast span{flex:1}#toast button{border:0;font-weight:600;text-decoration:underline}
 /* the bar with Save ends the page, so that it is always at the bottom of the screen */
 [data-tab=f] footer{display:none}[data-tab=f] main{padding-bottom:0}
-[data-tab=r] #toast{bottom:77px}[data-tab=q] #toast{bottom:0;pointer-events:none}
-.right>#cbar{margin:16px -16px 0;padding:12px 16px}#jot{margin-top:12px}
+[data-tab=r] #toast{bottom:68px}[data-tab=q] #toast{bottom:0;pointer-events:none}
+.right>#cbar{margin:16px -16px 0;padding:0 16px 12px}#jot{margin-top:12px}
 }
 @media(max-width:959px){body:has(#sbad:not(:empty)) :is(.tabs,#jump){position:static}}
-@media(max-height:480px){header,.tabs,#jump{position:static!important}}
+@media(max-height:480px){header,.tabs,#jump{position:static!important}.right>#cbar{padding-top:8px}.right>#cbar #cnm{flex:0 0 auto}}
 .first main{padding-bottom:48px!important}.first footer{display:block!important}
 dialog #toast{bottom:0!important}
 .pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.pics:empty{display:none}.pic{position:relative}
@@ -240,18 +246,21 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 </section>
 </div>
 <div class="right">
+<div class="seg" id="seg" role="group" aria-label="Incidents or report text" data-a="segg"><button type="button" data-v="l" aria-pressed="true"><span data-i="list">Incidents</span> <span id="cnt"></span></button><button type="button" data-v="t" aria-pressed="false" data-i="segt">Report text</button></div>
 <div id="warns"></div><div id="bkc" hidden><div><b></b><span></span></div><button type="button" id="bkq" data-i="bcb">Back up</button></div>
-<section id="list" aria-labelledby="lh"><div class="lh"><h2 id="lh" data-i="list">Incidents</h2><span class="hint" id="cnt"></span></div>
+<section id="list" aria-labelledby="lh"><h2 id="lh" class="vh" data-i="list">Incidents</h2>
 <input id="q" type="search" aria-label="Search" data-a="qa" placeholder="Search names, details, regulations" data-p="qp"><div class="chips" id="flt"></div><div id="items"></div></section>
-<section class="rep" id="report" aria-labelledby="rh"><div class="lh"><h2 id="rh" data-i="rep">For the Delegate report</h2><div class="sh" id="cbar"><button class="pri" id="copy" data-i="copyi">Copy Incidents section</button><button type="button" id="shr" data-i="shr" hidden>Share</button></div></div>
-<div class="checks" style="margin-top:8px"><label class="chk"><input type="checkbox" id="oname"><span data-i="on">Competitor names</span></label><label class="chk"><input type="checkbox" id="olink"><span data-i="ol">Regulation links</span></label><label class="chk"><input type="checkbox" id="otime"><span data-i="ot">Times</span></label></div>
-<button type="button" id="trb" data-i="trb" aria-expanded="false" aria-controls="trp" style="margin-top:8px" hidden>Translate the Thai text</button>
+<section class="rep" id="report" aria-labelledby="rh"><h2 id="rh" class="vh" data-i="rep">For the Delegate report</h2>
+<div class="checks"><label class="chk"><input type="checkbox" id="oname"><span data-i="on">Competitor names</span></label><label class="chk"><input type="checkbox" id="olink"><span data-i="ol">Regulation links</span></label><label class="chk"><input type="checkbox" id="otime"><span data-i="ot">Times</span></label></div>
+<div id="cdsk"><div class="sh" id="cbar"><div id="cnm"><span class="hint" id="cnt2"></span><button type="button" id="cnc" data-i="cchg" aria-describedby="cnt2">Change</button></div><button class="pri" id="copy" data-i="copyi">Copy Incidents section</button><button type="button" id="shr" data-i="shr" hidden>Share</button></div></div>
+<pre id="out" tabindex="0" aria-label="Report text preview" data-a="outa"></pre>
+<button type="button" id="trb" data-i="trb" aria-expanded="false" aria-controls="trp" style="margin-top:12px" hidden>Translate the Thai text</button>
 <div id="trp" hidden><p class="hint" data-i="trh">Copy this into a translator you trust. Names from the log and the competitor list are replaced by marks such as [P1]. Check for nicknames and other private details first.</p>
 <label class="lab" for="trs" data-i="tr1">1. Copy the Thai text</label><textarea id="trs" rows="6"></textarea><button type="button" id="trc" data-i="cp">Copy</button>
-<label class="lab" for="trt" data-i="tr2">2. Paste the translation, with the numbers and marks</label><textarea id="trt" rows="6"></textarea><p class="warn" id="trm" role="status" hidden></p><button type="button" class="pri" id="tra" data-i="tra">Put it into the incidents</button></div><pre id="out" tabindex="0" aria-label="Report text preview" data-a="outa"></pre>
+<label class="lab" for="trt" data-i="tr2">2. Paste the translation, with the numbers and marks</label><textarea id="trt" rows="6"></textarea><p class="warn" id="trm" role="status" hidden></p><button type="button" class="pri" id="tra" data-i="tra">Put it into the incidents</button></div>
 <div id="flds"></div></section>
 </div></div>
-<section class="in" id="bk" style="width:100%" aria-labelledby="bkt"><h2 id="bkt" data-i="bk">Backup</h2><p class="hint" style="max-width:70ch;margin-top:6px" data-i="bkh">Puts every competition on this page into one file.</p>
+<section class="in" id="bk" style="width:100%" aria-labelledby="bkt"><h2 id="bkt" data-i="bk">Backup</h2><p class="hint" style="max-width:70ch;margin-top:6px" data-i="bkh">Puts every competition, with photos, into one file. It has competitor names and private notes, so keep it somewhere safe.</p><details class="hint" id="bkd"><summary data-i="bkhs">How restoring works</summary><p data-i="bkh2">Restoring adds what is missing.</p></details>
 <div class="bkb"><button type="button" id="bks" data-i="bks">Back up to a file</button><button type="button" id="bkr" data-i="bkr">Restore from a file</button><input type="file" id="bkf" accept=".json,.txt,application/json,text/plain" hidden></div><p class="hint" id="bkl" style="margin-top:8px"></p>
 <h3 data-i="sct">Send to another Delegate</h3><p class="hint" style="max-width:70ch" data-i="sch">Only the open competition, with its photos. Notes to finish are left out.</p><div class="bkb"><button type="button" id="shc" data-i="shc">Share this competition</button></div></section>
 <footer class="in" style="width:100%"><span data-i="f1">The WRC/WIC Feedback and Noteworthy headings match the WCA website form. Common Incidents is an extra section at the end. Regulations are from the</span> <a href="https://www.worldcubeassociation.org/regulations/">WCA Regulations</a> <span data-i="f2">version of April 1, 2026. This is not an official WCA tool.</span></footer>
@@ -363,7 +372,15 @@ const T={"h1":["บันทึก incident","Incident log"],
 "act":["ตัดสินอย่างไร","Decision"],
 "acta":["ตัดสินอย่างไร","Decision"],
 "reg":["ข้อกฎที่เกี่ยวข้อง","Related regulations"],
-"regp":["พิมพ์เลขข้อ เช่น 11e หรือคำภาษาอังกฤษ เช่น timer","Type a number such as 11e, or a word such as timer"],
+"segg":["รายการหรือข้อความรายงาน","Incidents or report text"],
+"segt":["ข้อความรายงาน","Report text"],
+"nmy":["มีชื่อผู้แข่งขันในข้อความ","The text has competitor names"],
+"nmn":["ไม่ได้ใส่ชื่อผู้แข่งขัน","Competitor names are left out"],
+"t1c":["เขียนว่าเกิดอะไรขึ้น หรือเลือกหัวข้อย่อยก่อน","Write what happened, or pick a subheading first"],
+"t13p":["เก็บเป็นบันทึกส่วนตัวแล้ว","Saved as a private note"],
+"bkhs":["การกู้คืนทำงานอย่างไร","How restoring works"],
+"bkh2":["ตอนกู้คืน ระบบจะเติมรายการที่ขาดและเก็บฉบับที่ใหม่กว่า โดยไม่ลบอะไรออก ถ้าเป็นไฟล์จาก Delegate อีกคนของงานเดียวกัน ระบบจะรวม incident และบวกยอดนับให้ เปิดไฟล์เดิมซ้ำยอดไม่เพิ่ม","Restoring adds what is missing, keeps the newer copy of each entry and deletes nothing. A file from another Delegate of the same competition is merged: incidents are put together and counts are added up, and opening the same file again adds nothing."],
+"regp":["เช่น 11e หรือ timer","e.g. 11e or timer"],
 "dest":["จะเอาไปไว้ตรงไหน","Where it goes"],
 "wrc":["ขอจาก WRC (กฎ)","From the WRC (regulations)"],
 "wic":["ขอจาก WIC (ความประพฤติ)","From the WIC (conduct)"],
@@ -389,7 +406,6 @@ const T={"h1":["บันทึก incident","Incident log"],
 "soff":["ใช้ออฟไลน์ได้","Works offline"],
 "all":["ทั้งหมด","All"],
 "fu":["ต้องตามต่อ","Follow-up"],
-"n":["{0} รายการ","{0} logged"],
 "emp":["ยังไม่มี incident ในงานนี้ จดจากแบบฟอร์มแล้วจะมาอยู่ตรงนี้ พร้อมเลขข้อที่ใช้ในรายงาน","No incidents for this competition yet. Those you log in the form appear here with the number used in the report."],
 "noev":["ไม่ระบุรายการแข่ง","No event given"],
 "dc":["ตัดสิน","Decision"],
@@ -406,8 +422,8 @@ const T={"h1":["บันทึก incident","Incident log"],
 "cp":["คัดลอก","Copy"],
 "f3":["ติ๊กขอ feedback จาก WRC แล้วใส่ในช่อง Incidents Needing WRC Feedback","Tick the WRC feedback box, then paste into Incidents Needing WRC Feedback"],
 "f4":["ติ๊กขอ feedback จาก WIC แล้วใส่ในช่อง Incidents Needing WIC Feedback","Tick the WIC feedback box, then paste into Incidents Needing WIC Feedback"],
-"f5":["ไม่อยู่ในรายงาน ส่งอีเมลถึง integrity@worldcubeassociation.org","Not in the report. Email it to integrity@worldcubeassociation.org"],
-"f6":["{0} เรื่องสำหรับ WIC","{0} for the WIC"],
+"f5":["ไม่อยู่ในรายงาน ส่งให้ WIC ทางอีเมล integrity@worldcubeassociation.org","Not in the report. Email to the WIC at integrity@worldcubeassociation.org"],
+"f6":["บันทึกส่วนตัว {0} เรื่อง","Private notes: {0}"],
 "h3":["แก้ไข incident","Edit incident"],
 "h2":["จด incident ใหม่","New incident"],
 "sv2":["บันทึกการแก้ไข","Save changes"],
@@ -483,7 +499,7 @@ const T={"h1":["บันทึก incident","Incident log"],
 "cad":["ล้างยอดทุกหัวข้อแล้ว","All counts cleared"],
 "ctd":["ล้างยอด {0} แล้ว","{0} cleared"],
 "bk":["สำรองข้อมูล", "Backup"],
-"bkh":["บันทึกทุกงานแข่งที่อยู่ในหน้านี้พร้อมรูปเป็นไฟล์เดียว ตอนกู้คืน ระบบจะเติมรายการที่ขาดและเก็บฉบับที่ใหม่กว่า โดยไม่ลบอะไรออก ถ้าเป็นไฟล์จาก Delegate อีกคนของงานเดียวกัน ระบบจะรวม incident และบวกยอดนับให้ เปิดไฟล์เดิมซ้ำยอดไม่เพิ่ม ไฟล์มีชื่อผู้แข่งขันและบันทึกลับของ WIC จึงควรเก็บในที่ปลอดภัย", "Puts every competition on this page, with photos, into one file. Restoring adds what is missing, keeps the newer copy of each entry and deletes nothing. A file from another Delegate of the same competition is merged: incidents are put together and counts are added up, and opening the same file again adds nothing. The file has competitor names and private WIC notes, so keep it somewhere safe."],
+"bkh":["บันทึกทุกงานแข่งพร้อมรูปเป็นไฟล์เดียว ไฟล์มีชื่อผู้แข่งขันและบันทึกลับ จึงควรเก็บในที่ปลอดภัย","Puts every competition, with photos, into one file. It has competitor names and private notes, so keep it somewhere safe."],
 "bks":["สร้างไฟล์สำรอง", "Back up to a file"],
 "bkr":["กู้คืนจากไฟล์", "Restore from a file"],
 "bkl":["สำรองล่าสุด {0}", "Last backup: {0}"],
@@ -665,21 +681,30 @@ function paintTd(){
 const seen=new Set(),when=t=>new Date(t).toLocaleString(lang==='th'?'th-TH':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),fuT=()=>`<span style="color:var(--red);font-weight:600">${tr('fu')}</span>`;let seenC='';
 /* pos: how far each page was scrolled, in one column. from: w when an incident was opened from the box of what is left */
 let pos={},from='';
-/* Ws: what still needs a look. wo: the box shows all of it. In one column, 3 or more fold into one line, but not a name that may be in the text for the WIC */
+/* rv: what the report shows, l the incidents or t the text. pgk: the page that is open, as a key of pos */
+let rv='l';const pgk=()=>tab==='r'&&rv==='t'?'t':tab;
+function paintV(){document.body.dataset.view=rv;for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.v===rv)}
+/* the text opens at its top, the list where it was. Beside the form, the page moves only when what was picked would be out of sight */
+function setV(v){
+  if(v===rv)return NQ.matches&&scrollTo(0,0);
+  const y=scrollY;pos[rv==='t'?'t':'r']=y;rv=v;paintV();paintWs();const to=v==='t'?0:pos.r||0;
+  if(NQ.matches||(v==='t'?y:to)>innerHeight/2)scrollTo(0,to);
+}
+/* Ws: what still needs a look. wo: the box shows all of it. In one column, 3 or more fold into one line, but not a name that may be in the text for the WIC. Beside the text, only that one is shown */
 let Ws=[],wo=false;
 function paintWs(){
-  const row=w=>`<button type="button" data-w="${w[1]}" data-i1="${esc(w[2])}"><span>${esc(w[0])}</span><i class="go2">${tr('op')}</i></button>`,f=NQ.matches&&Ws.length>2,top=Ws.filter(w=>w[1]==='w1'),rest=Ws.filter(w=>w[1]!=='w1'),had=document.activeElement?.id==='wtg';
-  $('warns').innerHTML=!f?Ws.map(row).join(''):top.map(row).join('')+`<button type="button" id="wtg" aria-expanded="${wo}"><span>${tr(top.length?'wn2':'wn1',rest.length)}</span><i class="go2">${tr(wo?'tdh':'tds')}</i></button>`+(wo?rest.map(row).join(''):'');
+  const Q=rv==='t'?Ws.filter(w=>w[1]==='w1'):Ws,row=w=>`<button type="button" data-w="${w[1]}" data-i1="${esc(w[2])}"><span>${esc(w[0])}</span><i class="go2">${tr('op')}</i></button>`,f=NQ.matches&&Q.length>2,top=Ws.filter(w=>w[1]==='w1'),rest=Ws.filter(w=>w[1]!=='w1'),had=document.activeElement?.id==='wtg';
+  $('warns').innerHTML=!f?Q.map(row).join(''):top.map(row).join('')+`<button type="button" id="wtg" aria-expanded="${wo}"><span>${tr(top.length?'wn2':'wn1',rest.length)}</span><i class="go2">${tr(wo?'tdh':'tds')}</i></button>`+(wo?rest.map(row).join(''):'');
   if(had)$('wtg')?.focus({preventScroll:true});
 }
 function render(){
   const cs=comps();if(!L.items[L.cur]&&cs.length)L.cur=cs[0][0];
-  paintC(cs);if(seenC!==L.cur){seenC=L.cur;seen.clear();pos={};wo=false;if($('toast').dataset.b==='look')$('toast').hidden=true}
+  paintC(cs);if(seenC!==L.cur){seenC=L.cur;seen.clear();pos={};wo=false;rv='l';if($('toast').dataset.b==='look')$('toast').hidden=true}
   paintEv();
   if(wcaOf()!==pcur){pcur=wcaOf();getP()}
   B=build();const{all,no}=B,q=$('q').value.trim().toLowerCase();
   const cnt=k=>k==='all'?all.length:k==='open'?all.filter(i=>i.open).length:all.filter(i=>i.dest===k).length;
-  $('cnt').textContent=all.length?tr('n',all.length):'';
+  $('cnt').textContent=all.length||'';
   $('q').hidden=$('flt').hidden=!all.length;
   /* the filter says what the closed cards say, not that they are for the WIC */
   const fx=$('flt').scrollLeft;$('flt').innerHTML=[['all',tr('all')],['open',tr('fu')],...DE.map(x=>[x[0],x[0]==='wic'?tr('priv'):lx(x[1])])].filter(f=>f[0]==='all'||cnt(f[0])||flt===f[0]).map(f=>`<button data-f="${f[0]}" aria-pressed="${flt===f[0]}">${f[1]} ${cnt(f[0])}</button>`).join('');
@@ -692,8 +717,9 @@ function render(){
   hydrate();paintH();
   $('oname').checked=L.opt.name;$('olink').checked=L.opt.link;$('otime').checked=L.opt.time;
   $('out').textContent=B.text;
+  $('cnt2').textContent=tr(L.opt.name&&[...B.fb.filter(i=>!anon(i)),...B.nt,...B.cm].some(who)?'nmy':'nmn');
   const inRep=[...B.fb,...B.nt,...B.cm],nos=a=>a.map(i=>(i.dest==='note'?DN.note+' ':'')+no[i.id]).join(', '),W=[];
-  const op=inRep.filter(i=>i.open),th=inRep.filter(i=>thai(i.what+i.act+i.ask)),em=inRep.filter(i=>i.dest!=='common'&&!i.what.trim()),nf=B.fb.filter(i=>!i.wrc&&!i.wic);
+  const op=inRep.filter(i=>i.open),th=inRep.filter(i=>thai(i.what+i.act+i.ask)),em=inRep.filter(i=>!i.what.trim()&&(i.dest!=='common'||!i.act.trim()&&!known(i.topic))),nf=B.fb.filter(i=>!i.wrc&&!i.wic);
   const lk=B.fb.filter(i=>anon(i)&&ppl(i).flatMap(m=>m.name.trim().split(/\s+/)).some(p=>p.length>2&&scrub(i.what+' '+i.act+' '+i.ask,i).toLowerCase().includes(p.toLowerCase())));
   const nd=noAct(),td=todos();
   for(const[k,a]of[['w1',lk],['w2',nf],['w4',em],['w6',nd],['w3',op],['w5',th]])if(a.length)W.push([tr(k,nos(a)),k,a[0].id]);
@@ -705,7 +731,7 @@ function render(){
   $('trb').hidden=!th.length;if(!$('trp').hidden&&(!th.length||trC!==L.cur))trShow(false);
   const f=(k,l,v)=>`<div class="fld"><div><span class="hint">${l}</span><br><b>${esc(v)}</b></div><div class="sh"><button data-copy="${k}">${tr('cp')}</button></div></div>`;
   const mail=()=>{const n=B.pv.length,u=B.un.length,x=(a,t,c)=>`<button type="button" ${a}${c||''}>${tr(t)}</button>`,sh=canShare?x('data-share','shr'):'';
-    return!n?'':`<div class="fld" id="mailf"><div>${u?`<span class="hint">${tr('f5')}</span><br><b>${tr('f6',u)}</b>${n>u?`<br><span class="hint">${tr('f7',n-u)}</span>`:''}`:`<b>${tr('f7',n)}</b>`}</div><div class="sh">${u?x('data-copy="mail"','cp')+sh+x('data-sent="1"','snt',' class="pri"'):x('data-copy="mail"','cpa')+sh+x('data-sent=""','uns')}</div></div>`};
+    return!n?'':`<div class="fld" id="mailf"><div>${u?`<b>${tr('f6',u)}</b><br><span class="hint">${tr('f5')}</span>${n>u?`<br><span class="hint">${tr('f7',n-u)}</span>`:''}`:`<b>${tr('f7',n)}</b>`}</div><div class="sh">${u?x('data-copy="mail"','cp')+sh+x('data-sent="1"','snt',' class="pri"'):x('data-copy="mail"','cpa')+sh+x('data-sent=""','uns')}</div></div>`};
   $('flds').innerHTML=(B.wrc?f('wrc',tr('f3'),B.wrc):'')+(B.wic?f('wic',tr('f4'),B.wic):'')+mail();
   paintBar();
   topicChips();document.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topic===d.topic));counts();status();
@@ -715,7 +741,7 @@ function render(){
 let per=null;
 const nk=n=>flat(ROMAN(n.trim())),meet=(a,b)=>a.some(x=>b.some(y=>x.wid.trim()&&y.wid.trim()?x.wid.trim()===y.wid.trim():!!x.name.trim()&&nk(x.name)===nk(y.name)));
 const sure=(a,b)=>a.some(x=>x.wid.trim()&&b.some(y=>x.wid.trim()===y.wid.trim()));
-const narrow=i=>{per={comp:L.cur,p:ppl(i),name:ppl(i).map(m=>m.name.trim()||m.wid.trim()).filter(Boolean).join(', ')};flt='all';$('q').value='';if(NQ.matches){pos[tab]=scrollY;tab='r'}render();counts(true);$('list').scrollIntoView()};
+const narrow=i=>{per={comp:L.cur,p:ppl(i),name:ppl(i).map(m=>m.name.trim()||m.wid.trim()).filter(Boolean).join(', ')};flt='all';$('q').value='';if(NQ.matches){pos[pgk()]=scrollY;tab='r'}rv='l';render();counts(true);$('list').scrollIntoView()};
 function paintH(){
   const me=ppl(d),h=me.some(m=>m.name.trim()||m.wid.trim())?incs().filter(i=>i.id!==d.id&&meet(me,ppl(i))).reverse():[],cut=t=>t.length>90?t.slice(0,90)+'…':t;
   $('hist').hidden=!h.length;
@@ -834,10 +860,11 @@ let tab='f',ed=false;
 /* the report is a page of its own only in one column. With two it is always there, beside the form */
 const NQ=matchMedia('(max-width:959px)'),pageNow=()=>tab==='r'&&!NQ.matches?'f':tab;
 /* back to where the page was. The tab that is already open goes to its top */
-const goTab=t=>{const y=t===tab?0:pos[t]||0;pos[tab]=scrollY;tab=t;counts(true);if(NQ.matches)scrollTo(0,y);spy()};
+const goTab=t=>{const same=t===tab;pos[pgk()]=scrollY;tab=t;counts(true);if(NQ.matches)scrollTo(0,same?0:pos[pgk()]||0);spy()};
 /* one column, after an edit: to the box it was opened from, or to the incident in the list */
 const back=id=>{if(!NQ.matches)return;if(tab!=='r'){tab='r';counts(true)}pos.f=0;
-  if(from==='w'&&Ws.length){wo=true;paintWs();return $('warns').scrollIntoView()}
+  if(from==='w'&&Ws.length){wo=true;paintWs();return rv==='t'?scrollTo(0,0):$('warns').scrollIntoView()}
+  rv='l';paintV();paintWs();
   const e=[...$('items').children].find(x=>x.dataset.id===id);if(!e)return $('list').scrollIntoView();e.scrollIntoView({block:'center'});e.classList.add('hit')};
 /* a row to swipe: back to where it was, then only as far as needed to show b */
 const swipeTo=(e,x,b)=>{e.scrollLeft=x;if(!b||e.scrollWidth<=e.clientWidth)return;const p=e.getBoundingClientRect(),q=b.getBoundingClientRect(),g=40;
@@ -850,9 +877,9 @@ function spy(){
   for(const b of $('jump').children)if(b.dataset.j===k){if(!b.hasAttribute('aria-current')){b.setAttribute('aria-current','true');swipeTo($('jump'),$('jump').scrollLeft,b)}}else b.removeAttribute('aria-current');
 }
 addEventListener('scroll',spy,{passive:true});
-function sides(){$('cbar').parentElement!==(NQ.matches?$('list').parentElement:$('rh').parentElement)&&(NQ.matches?$('list').parentElement:$('rh').parentElement).append($('cbar'));paintWs();counts(true)}
+function sides(){const to=NQ.matches?$('list').parentElement:$('cdsk');if($('cbar').parentElement!==to)to.append($('cbar'));paintWs();counts(true)}
 function counts(force){
-  const pg=pageNow();document.body.dataset.tab=pg;for(const k of['f','q','r'])$('tab'+k).setAttribute('aria-pressed',pg===k);$('log').hidden=pg!=='f';$('count').hidden=pg!=='q';$('qe').textContent=tr(ed?'qd':'qe');
+  const pg=pageNow();document.body.dataset.tab=pg;paintV();for(const k of['f','q','r'])$('tab'+k).setAttribute('aria-pressed',pg===k);$('log').hidden=pg!=='f';$('count').hidden=pg!=='q';$('qe').textContent=tr(ed?'qd':'qe');growAll();
   const jt=tallies();$('qc').hidden=ed;$('qc').disabled=!jt.length;const jx=$('jump').scrollLeft;$('jump').innerHTML=topics().filter(t=>!t.hidden||jt.some(v=>v.topic===t.key)).map(t=>{const n=jt.filter(v=>v.topic===t.key).reduce((a,v)=>a+v.n,0);return`<button type="button" data-j="${esc(t.key)}">${esc(t.name)}${n?`<b>${n}</b>`:''}</button>`}).join('');$('jump').scrollLeft=jx;
   const a=document.activeElement;if(!force&&a?.tagName==='INPUT'&&$('tops').contains(a))return spy();
   const fk=$('tops').contains(a)&&a.dataset.fk,ty=tallies(),es=incs().filter(i=>i.dest==='common');
@@ -913,9 +940,14 @@ function paintBar(){
 }
 MQ.addEventListener('change',fold);
 $('mt').addEventListener('click',()=>{mo=!mo;if(!d.id){L.opt.mb=mo;keep()}paintMo()});
+/* a common incident says what happened by its subheading, or in words */
+const known=k=>topics().some(t=>t.key===k);
 /* What is missing before it can be saved. er: the message now shown, until that is filled in */
-const lacks=()=>d.pics.length||d.what.trim()||d.act.trim()?'':d.dest!=='common'?'what':d.ev||d.name.trim()?'':'ev';let er='';
-const paintErr=()=>{if(er!==lacks())er='';$('werr').hidden=er!=='what';$('eerr').hidden=er!=='ev';$('what').setAttribute('aria-invalid',er==='what')};
+const lacks=()=>d.pics.length||d.what.trim()||d.act.trim()?'':d.dest!=='common'?'what':!known(d.topic)?'top':d.ev||d.name.trim()?'':'ev';let er='';
+/* the fields for what happened and the decision are as high as their text */
+function grow(e){if(!e.offsetParent)return;const y=scrollY;e.style.height='';const h=e.scrollHeight+e.offsetHeight-e.clientHeight;if(h>e.offsetHeight)e.style.height=h+'px';if(scrollY!==y)scrollTo(0,y)}
+const growAll=()=>{grow($('what'));grow($('act'))};
+const paintErr=()=>{if(er!==lacks())er='';const no=er==='what'||er==='top';$('werr').hidden=!no;$('werr').textContent=tr(er==='top'?'t1c':'t1');$('eerr').hidden=er!=='ev';$('what').setAttribute('aria-invalid',no)};
 function paint(){
   paintErr();paintEv();paintMo();paintPics();paintH();
   for(const k of['dest','topic'])document.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===(d[k]||'')));
@@ -925,6 +957,7 @@ function paint(){
   $('mfb').hidden=d.dest!=='fb';$('mcm').hidden=d.dest!=='common';$('mwic').hidden=d.dest!=='wic';$('wicn').hidden=!d.wic;
   $('widw').hidden=!d.wid||/^\d{4}[A-Z]{4}\d{2}$/.test(d.wid);
   $('regs').innerHTML=d.regs.map(r=>`<div class="reg"><b>${esc(r)}</b><span>${esc(RT[r]||'')}</span><button type="button" data-rm="${esc(r)}" aria-label="${tr('rm',esc(r))}">×</button></div>`).join('');
+  growAll();
 }
 function setLang(v){
   lang=v;document.documentElement.lang=v;
@@ -1036,7 +1069,7 @@ $('toast').lastElementChild.addEventListener('click',()=>{const u=undo;$('toast'
 const newComp=(n,c)=>{const id=uidgen();put(id,{kind:'comp',name:n,at:new Date().toISOString(),...(c&&{wca:c.id,evs:c.evs})});L.cur=id};
 $('save').addEventListener('click',()=>{
   if(waitPic())return;
-  er=lacks();paintErr();if(er==='what')return $('what').focus();if(er){$('evs').scrollIntoView({block:'center'});return $('evs').querySelector('button:not(:disabled)').focus()}
+  er=lacks();paintErr();if(er==='what'||er==='top')return $('what').focus();if(er){$('evs').scrollIntoView({block:'center'});return $('evs').querySelector('button:not(:disabled)').focus()}
   store();
 });
 /* puts the form into the log. later: as one to finish, out of the report until then */
@@ -1050,7 +1083,7 @@ function store(later){
   /* keep event and round: the next incident is usually in the same round */
   d={...blank(),ev:old?'':d.ev,rd:old?'':d.rd};if(ed&&NQ.matches)tab='r';fill();commit();counts(true);
   const no=B.no[nid],name=v.dest==='common'&&topics().find(t=>t.key===v.topic)?.name||lx(DN[v.dest]||'');
-  toast(later?tr('t12'):ed?tr('t3'):tr('t13',name+(no?': '+no:'')),()=>{put(nid,old||null);d=prev;L.cur=cur;tab='f';fill();commit();counts(true);if(ed&&NQ.matches)$('log').scrollIntoView()},true);
+  toast(later?tr('t12'):ed?tr('t3'):v.dest==='wic'?tr('t13p'):tr('t13',name+(no?': '+no:'')),()=>{put(nid,old||null);d=prev;L.cur=cur;tab='f';fill();commit();counts(true);if(ed&&NQ.matches)$('log').scrollIntoView()},true);
   if(ed)back(nid);else if(NQ.matches)$('log').scrollIntoView();
 }
 const clearForm=()=>{if(waitPic())return;const o=d;d=blank();fill();keep();render();toast(tr(o.id?'t5x':'t5'),()=>{d=o;if(o.id){tab='f';counts(true)}fill();keep();render();if(o.id&&NQ.matches)$('log').scrollIntoView()})};
@@ -1082,17 +1115,19 @@ $('list').addEventListener('click',e=>{
   if(s.done){put(s.done,{...L.items[s.done],open:false});if(d.id===s.done){d.open=false;paint()}commit()}
 });
 function editInc(id){
-  if(waitPic()||!L.items[id])return;const{kind,comp,at,upd,...v}=L.items[id],keepIt=!d.id&&begun(),prev=d;from='';pos[tab]=scrollY;
+  if(waitPic()||!L.items[id])return;const{kind,comp,at,upd,...v}=L.items[id],keepIt=!d.id&&begun(),prev=d;from='';pos[pgk()]=scrollY;
   d={...blank(),...JSON.parse(JSON.stringify(v)),id,when:toInput(at)};tab='f';tdo=false;fill();keep();render();counts(true);$('log').scrollIntoView();
   if(keepIt)toast(tr('t7'),()=>{d=prev;fill();keep();render()});
 }
 $('warns').addEventListener('click',e=>{const s=e.target.closest('button')?.dataset;if(!s)return;
   if(e.target.closest('#wtg')){wo=!wo;return paintWs()}
   if(s.w==='w7'){tdo=true;goTab('f');paintTd();return $('todo').scrollIntoView()}
-  if(s.w==='w8')return $('mailf').scrollIntoView({block:'center'});
-  if(s.w==='w5'){trShow(true);return $('trb').scrollIntoView()}
+  if(s.w==='w8'){setV('t');return $('mailf').scrollIntoView({block:'center'})}
+  if(s.w==='w5'){setV('t');trShow(true);return $('trb').scrollIntoView()}
   editInc(s.i1);from='w';if(s.w==='w6'&&d.id===s.i1)$('acts').scrollIntoView({block:'center'})});
 $('q').addEventListener('input',render);
+$('seg').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(v)setV(v)});
+$('cnc').addEventListener('click',()=>{setV('t');$('oname').focus({preventScroll:true})});
 /* My competitions: the list, with what can be done to each, and adding. In a dialog, or in the page while there is none (first). skip: log first, pick later. pm: the competition whose menu is open, and its step */
 const cp=$('cp');let skip=false,pm=null,wed=false,ch='';
 function paintC(cs=comps()){
@@ -1282,11 +1317,11 @@ for(const[k,i]of[['name','oname'],['link','olink'],['time','otime']])$(i).addEve
 /* left: the report was copied, so say how much in it still needs a look */
 async function copy(t,left){
   const ok1=()=>{const n=left?Ws.length:0;if(!n)return toast(tr('t9'));
-    toast(tr('t9w',n),()=>{if(NQ.matches&&tab!=='r')goTab('r');wo=true;paintWs();$('warns').scrollIntoView();$('warns').querySelector('button')?.focus({preventScroll:true})},false,'look')};
+    toast(tr('t9w',n),()=>{if(NQ.matches&&tab!=='r')goTab('r');rv='l';wo=true;paintV();paintWs();$('warns').scrollIntoView();$('warns').querySelector('button')?.focus({preventScroll:true})},false,'look')};
   try{await navigator.clipboard.writeText(t);return ok1()}catch{}
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();
   if(ok)return ok1();
-  $('out').textContent=t;const r=document.createRange();r.selectNodeContents($('out'));getSelection().removeAllRanges();getSelection().addRange(r);$('out').focus();toast(tr('t10'));
+  setV('t');$('out').textContent=t;const r=document.createRange();r.selectNodeContents($('out'));getSelection().removeAllRanges();getSelection().addRange(r);$('out').focus();toast(tr('t10'));
 }
 $('copy').addEventListener('click',()=>copy(B.text,true));
 $('flds').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.copy;if(k)copy(k==='mail'?B.mail():B[k]);if(e.target.closest('[data-share]'))shareText(B.mail());
