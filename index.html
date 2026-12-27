@@ -262,7 +262,7 @@ footer{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding
 <section class="in" id="bk" style="width:100%" aria-labelledby="bkt"><h2 id="bkt" data-i="bk">Backup</h2><p class="hint" style="max-width:70ch;margin-top:6px" data-i="bkh">Puts every competition, with photos, into one file. It has competitor names and private notes, so keep it somewhere safe.</p><details class="hint" id="bkd"><summary data-i="bkhs">How restoring works</summary><p data-i="bkh2">Restoring adds what is missing.</p></details>
 <div class="bkb"><button type="button" id="bks" data-i="bks">Back up to a file</button><button type="button" id="bkr" data-i="bkr">Restore from a file</button><input type="file" id="bkf" accept=".json,.txt,application/json,text/plain" hidden></div><p class="hint" id="bkl" style="margin-top:8px"></p>
 <h3 data-i="sct">Send to another Delegate</h3><p class="hint" style="max-width:70ch" data-i="sch">Only the open competition, with its photos. Notes to finish are left out.</p><div class="bkb"><button type="button" id="shc" data-i="shc">Share this competition</button></div></section>
-<footer class="in" style="width:100%"><span data-i="f1">The WRC/WIC Feedback and Noteworthy headings match the WCA website form. Common Incidents is an extra section at the end. Regulations are from the</span> <a href="https://www.worldcubeassociation.org/regulations/">WCA Regulations</a> <span data-i="f2">version of April 1, 2026. This is not an official WCA tool.</span></footer>
+<footer class="in" style="width:100%"><span data-i="f1">The WRC/WIC Feedback and Noteworthy headings match the WCA website form. Common Incidents is an extra section at the end. Regulations are from the</span> <a href="https://www.worldcubeassociation.org/regulations/">WCA Regulations</a> <span id="f2"></span></footer>
 </main>
 <dialog id="cp" aria-labelledby="cpt"><div class="cpi"><div class="cph"><h2 id="cpt" data-i="mine">My competitions</h2><button type="button" class="x" id="cx" aria-label="Close" data-a="close">×</button></div><div id="cslot"><div id="cbox">
 <div id="clist"></div>
@@ -400,7 +400,7 @@ const T={"h1":["บันทึก incident","Incident log"],
 "ot":["ใส่เวลา","Times"],
 "outa":["ตัวอย่างข้อความในรายงาน","Report text preview"],
 "f1":["หัวข้อ WRC/WIC Feedback และ Noteworthy ตรงกับแบบฟอร์มของเว็บ WCA ส่วน Common Incidents เพิ่มเข้ามาต่อท้าย ข้อกฎมาจาก","The WRC/WIC Feedback and Noteworthy headings match the WCA website form. Common Incidents is an extra section at the end. Regulations are from the"],
-"f2":["ฉบับ 1 เมษายน 2026 หน้านี้ไม่ใช่เครื่องมือทางการของ WCA","version of April 1, 2026. This is not an official WCA tool."],
+"f2":["ฉบับ {0} หน้านี้ไม่ใช่เครื่องมือทางการของ WCA","version of {0}. This is not an official WCA tool."],
 "undo":["เลิกทำ","Undo"],
 "none":["ไม่ระบุ","None"],
 "s3":["ยังไม่ได้บันทึกถาวร คัดลอกรายงานเก็บไว้ก่อน","Not saved permanently, copy the report to keep it"],
@@ -547,6 +547,11 @@ const T={"h1":["บันทึก incident","Incident log"],
 let lang='en';const lx=v=>Array.isArray(v)?v[lang==='th'?0:1]:v,tr=(k,v)=>lx(T[k]).replace('{0}',v);
 /* a date and time in the language of the page */
 const locale=()=>lang==='th'?'th-TH':'en-GB',when=(t,o={day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})=>new Date(t).toLocaleString(locale(),o);
+/* 2026-04-01 as April 1, 2026 or 1 เมษายน 2026. By hand, since browsers write Thai dates with the Buddhist year */
+const longDate=s=>{const t=new Date(s+'T00:00:00Z'),m=t.toLocaleString(lang==='th'?'th-TH':'en-US',{month:'long',timeZone:'UTC'}),d=t.getUTCDate(),y=t.getUTCFullYear();
+  return lang==='th'?`${d} ${m} ${y}`:`${m} ${d}, ${y}`};
+/* the version of the Regulations in regs.json. Written by update-regs.mjs */
+const REGS_DATE='2026-04-01';
 const EV=[['333','3x3x3 Cube','3x3'],['222','2x2x2 Cube','2x2'],['444','4x4x4 Cube','4x4'],['555','5x5x5 Cube','5x5'],['666','6x6x6 Cube','6x6'],['777','7x7x7 Cube','7x7'],['333bf','3x3x3 Blindfolded','3BLD'],['333fm','3x3x3 Fewest Moves','FMC'],['333oh','3x3x3 One-Handed','OH'],['clock','Clock','Clock'],['minx','Megaminx','Mega'],['pyram','Pyraminx','Pyra'],['skewb','Skewb','Skewb'],['sq1','Square-1','Sq-1'],['444bf','4x4x4 Blindfolded','4BLD'],['555bf','5x5x5 Blindfolded','5BLD'],['333mbf','3x3x3 Multi-Blind','MBLD'],['fto','Face Turning Octahedron','FTO']];
 const EN=Object.fromEntries(EV.map(e=>[e[0],e[1]]));
 const RD=[['1','1'],['2','2'],['3','3'],['f','Final']],AT=['1','2','3','4','5','E1','E2'];
@@ -570,6 +575,8 @@ const goal=w=>{const a=PRE.filter(p=>p[3]&&w.includes(p[1])).map(p=>p[3]);return
 const IN=['ลงรายงาน','In the report'],OUT=['ไม่ลงรายงาน','Not in the report'];
 const DE=[['common','Common',IN],['note','Noteworthy',IN],['fb',['ขอ feedback','Needs feedback'],['ลงรายงาน ถาม WRC/WIC','In the report, asks WRC/WIC']],['wic',['ส่ง WIC เอง','Send to WIC privately'],OUT],['skip',['เก็บไว้ดูเอง','Keep for myself'],OUT]];
 const DN=Object.fromEntries(DE.map(d=>[d[0],d[1]])),OFF=k=>['wic','skip'].includes(k);
+/* a number of a Regulation or Guideline: 4g, A6b2, 1c++ or 1c+2 */
+const isReg=s=>/^[0-9A-Z]{1,3}[0-9a-z]*(\++|\+\d+)?$/.test(s);
 const WCA='https://www.worldcubeassociation.org/',REGURL=WCA+'regulations/#';
 /* WIDS: a WCA ID anywhere in a text. isWid: the whole text is one */
 const WIDS='\\b\\d{4}[A-Z]{4}\\d{2}\\b',isWid=s=>/^\d{4}[A-Z]{4}\d{2}$/.test(s);
@@ -1197,6 +1204,7 @@ function setLang(v){
   lang=v;document.documentElement.lang=v;
   for(const[a,f]of[['i',(e,t)=>e.textContent=t],['p',(e,t)=>e.placeholder=t],['a',(e,t)=>e.setAttribute('aria-label',
       t)]])document.querySelectorAll(`[data-${a}]`).forEach(e=>f(e,tr(e.dataset[a])));
+  $('f2').textContent=tr('f2',longDate(REGS_DATE));
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===v));
   chips();people();topicChips();paint();render();lastBk();closeP();paintP();if($('rq').value)hits();
 }
@@ -1257,7 +1265,7 @@ $('rq').addEventListener('input',hits);
 $('rq').addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.target.value='';hits()}if(e.key!=='Enter')return;e.preventDefault();
   const f=$('hits').querySelector('[data-add]'),v=e.target.value.trim();
-  if(f)f.click();else if(!R.length&&/^[0-9A-Z]{1,3}[0-9a-z]*\+*$/.test(v)){addRegs([v]);e.target.value='';hits();changed()}
+  if(f)f.click();else if(!R.length&&isReg(v)){addRegs([v]);e.target.value='';hits();changed()}
 });
 
 /* Counts that the iPhone widget puts at the end of its link: #count-1-<session>-<number of the last tap>-<topic a-e, line, count>...-z<topic><times it was cleared>...

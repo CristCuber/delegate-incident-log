@@ -8,7 +8,7 @@ const [, script] = /<script>\n([\s\S]*)<\/script>/.exec(html);
 /* The app keeps its names inside one block, so what the tests use is handed out from in there */
 const end = script.lastIndexOf('}');
 const code = script.slice(0, end)
-  + 'globalThis.app={build,restore,tallies,incs,todos,comps,get L(){return L},get undo(){return undo},get Ws(){return Ws}};\n'
+  + 'globalThis.app={build,restore,isReg,setLang,tallies,incs,todos,comps,get L(){return L},get undo(){return undo},get Ws(){return Ws}};\n'
   + script.slice(end);
 
 function element() {
@@ -49,6 +49,8 @@ export function open({ items = {}, cur = '', hash = '', opt } = {}) {
   const { app } = page;
   return {
     app,
+    /* the text that the app put into an element */
+    text: id => byId[id]?.textContent,
     report: () => app.build().text,
     saved: () => JSON.parse(store.get('wca-incident-log')),
     warnings: () => Array.from(app.Ws, w => w[1]),

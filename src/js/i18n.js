@@ -117,7 +117,7 @@ const T={"h1":["บันทึก incident","Incident log"],
 "ot":["ใส่เวลา","Times"],
 "outa":["ตัวอย่างข้อความในรายงาน","Report text preview"],
 "f1":["หัวข้อ WRC/WIC Feedback และ Noteworthy ตรงกับแบบฟอร์มของเว็บ WCA ส่วน Common Incidents เพิ่มเข้ามาต่อท้าย ข้อกฎมาจาก","The WRC/WIC Feedback and Noteworthy headings match the WCA website form. Common Incidents is an extra section at the end. Regulations are from the"],
-"f2":["ฉบับ 1 เมษายน 2026 หน้านี้ไม่ใช่เครื่องมือทางการของ WCA","version of April 1, 2026. This is not an official WCA tool."],
+"f2":["ฉบับ {0} หน้านี้ไม่ใช่เครื่องมือทางการของ WCA","version of {0}. This is not an official WCA tool."],
 "undo":["เลิกทำ","Undo"],
 "none":["ไม่ระบุ","None"],
 "s3":["ยังไม่ได้บันทึกถาวร คัดลอกรายงานเก็บไว้ก่อน","Not saved permanently, copy the report to keep it"],
@@ -264,3 +264,6 @@ const T={"h1":["บันทึก incident","Incident log"],
 let lang='en';const lx=v=>Array.isArray(v)?v[lang==='th'?0:1]:v,tr=(k,v)=>lx(T[k]).replace('{0}',v);
 /* a date and time in the language of the page */
 const locale=()=>lang==='th'?'th-TH':'en-GB',when=(t,o={day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})=>new Date(t).toLocaleString(locale(),o);
+/* 2026-04-01 as April 1, 2026 or 1 เมษายน 2026. By hand, since browsers write Thai dates with the Buddhist year */
+const longDate=s=>{const t=new Date(s+'T00:00:00Z'),m=t.toLocaleString(lang==='th'?'th-TH':'en-US',{month:'long',timeZone:'UTC'}),d=t.getUTCDate(),y=t.getUTCFullYear();
+  return lang==='th'?`${d} ${m} ${y}`:`${m} ${d}, ${y}`};

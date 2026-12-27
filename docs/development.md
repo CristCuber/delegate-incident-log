@@ -27,7 +27,7 @@ GitHub Pages serves the files of `main` as they are, so a change is live soon af
 
 - `index.html`: the whole app in one file, made by `build.mjs`. One file means that a phone on a slow connection never gets a new page with an old script
 - `sw.js`: saves the page on the device, so that it opens with no connection after the first visit
-- `regs.json`: numbers and texts of the WCA Regulations and Guidelines
+- `regs.json`: numbers and texts of the WCA Regulations and Guidelines, made by `update-regs.mjs`
 - `manifest.webmanifest`, `icon-*.png`: the name and icon for a home screen shortcut, which opens in the browser
 - `src/page.html`, `src/style.css`: the page and its styles
 - `src/js/`: the script, in parts:
@@ -36,6 +36,7 @@ GitHub Pages serves the files of `main` as they are, so a change is live soon af
 |---|---|
 | `helpers.js` | small shared functions |
 | `i18n.js` | every text in Thai and English, and dates |
+| `regs-date.js` | the version of the Regulations, written by `update-regs.mjs` |
 | `data.js` | events, topics, decisions, places and the default subheadings |
 | `store.js` | reading and saving in the browser |
 | `report.js` | the report text, and leaving names out of it |
@@ -59,7 +60,7 @@ If the page is to load another file of this site, add it to `sw.js` too, or it i
 
 ## Tests
 
-`node --test` runs the script of `index.html` with no browser and no connection. It checks the report text, restoring files, the widget links and the build. How the page looks, photos and sharing are not covered: try those by hand, on a phone too.
+`node --test` runs the script of `index.html` with no browser and no connection. It checks the report text, restoring files, the widget links, the Regulations and the build. How the page looks, photos and sharing are not covered: try those by hand, on a phone too.
 
 ## What is saved
 
@@ -104,32 +105,25 @@ The letters `a` to `e` are the first five subheadings of `TOP` in `data.js`, in 
 
 ## Update the Regulations
 
-`regs.json` has the version of April 1, 2026.
+`regs.json` is made from the [official JSON of the WCA](https://regulations.worldcubeassociation.org/wca-regulations.json) by `update-regs.mjs`. When the WCA publishes a new version:
 
-> **[TO FILL IN: how `regs.json` was made.]** The first commit has the finished file, but not a script or a source.
-
-1. Make the new `regs.json`. It is one list with a pair for each Regulation and Guideline, both as plain text with no HTML or links:
-
-   ```json
-   [["1a","A competition must include…"],["1c+","[CLARIFICATION] If there are…"]]
-   ```
-
-   Keep them in the order of the Regulations, each Guideline after its Regulation. The text of a Guideline begins with its label, such as `[CLARIFICATION]`.
-
-2. Check the numbers that the buttons in the form add. This lists each with its text, or `MISSING`:
+1. See what would change. This writes nothing:
 
    ```bash
-   node -e 'const f=require("fs"),r=new Map(JSON.parse(f.readFileSync("regs.json","utf8"))),s=f.readFileSync("src/js/data.js","utf8");for(const n of new Set([...s.slice(s.indexOf("const PRE="),s.indexOf("const PROV=")).matchAll(/\x27((?:\d+[a-z]|[A-Z]\d)[0-9a-z]*\+*)\x27/g)].map(m=>m[1])))console.log(n,r.get(n)||"MISSING")'
+   node update-regs.mjs --check
    ```
 
-   Read the texts too, since a number can stay and mean something else. The numbers are in `PRE` and `ACT` in `src/js/data.js`.
-
-3. Change the date everywhere it is written, in English and in Thai:
+2. Update:
 
    ```bash
-   grep -rnoE "April 1, 2026|1 เมษายน 2026" src docs
+   node update-regs.mjs
    ```
 
-4. Build, test and commit.
+   It writes `regs.json` and the date in `src/js/regs-date.js`, and builds `index.html`.
 
-Incidents keep only the numbers. An old incident shows the new text of its number, or none when the number is gone.
+3. Read the summary. **READ THESE** are Regulations that a button in the form adds and that have a new wording: a number can stay and mean something else. **FIX THESE** are numbers that a button adds and that are gone: change them in `PRE` or `ACT` in `src/js/data.js`, and build again.
+4. Test and commit.
+
+The script stops and writes nothing when what the WCA sends is not in the form it expects. The JSON does not say its version, so the date comes from the [page with all Regulations](https://www.worldcubeassociation.org/regulations/full/), which must have the same numbers. The page cannot load the JSON by itself, since the WCA does not allow other sites to read it.
+
+Incidents keep only the numbers. An old incident shows the new text of its number, or none when the number is gone, so finish the reports of earlier competitions first. Until 2026 the Guidelines of a Regulation were numbered `1c+`, `1c++`; the draft for 2027 has `1c+1`, `1c+2`. The app takes both.
