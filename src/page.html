@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>WCA incident log</title>
-<meta name="description" content="Incident logger in English or Thai for WCA (World Cube Association) Delegates. Switch language, pick the event, round and attempt, describe what happened, attach regulation numbers, then copy finished Markdown into the Incidents section of the Delegate report. A quick counter tallies common incidents by tapping, grouped under subheadings. Blue header, cube-sticker event tiles, form beside a list and report preview. Also known as: competition incident tracker, delegate report helper, speedcubing notes.">
+<meta name="description" content="Incident logger in English or Thai for WCA (World Cube Association) Delegates. Switch language, pick the event, round and attempt, describe what happened, attach regulation numbers, then copy finished Markdown into the Incidents section of the Delegate report. A quick counter tallies common incidents by tapping, grouped under subheadings. Blue page, cube-sticker tiles on black, form beside a list and report preview. Also known as: competition incident tracker, delegate report helper, speedcubing notes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b49b5">
+<meta name="theme-color" content="#0b49b5" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0d3272" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -20,7 +21,8 @@
 <div class="in cols" style="width:100%">
 <div class="left">
 <div class="tabs" role="group" aria-label="Sections" data-a="tabg"><button type="button" id="tabf" aria-pressed="true" data-i="tabf">Log</button><button type="button" id="tabq" aria-pressed="false" data-i="tabq">Count</button><button type="button" id="tabr" aria-pressed="false"><span data-i="tabr">Report</span><span id="rn" hidden></span></button></div>
-<section id="count" aria-labelledby="qh" hidden><div class="lh"><h2 id="qh" data-i="qh">Count common incidents</h2><div class="qb"><button id="qc" type="button" data-i="ca">Clear all</button><button id="qe">Edit list</button></div></div><p class="hint" data-i="qn">Tap a line to add 1. Lines at 0 stay out of the report.</p><div class="more" id="wbar" hidden></div><div class="chips" id="jump" role="group" aria-label="Go to subheading" data-a="jump"></div><div id="tops"></div></section>
+<section id="count" aria-labelledby="qh" hidden><h2 id="qh" class="vh" data-i="qh">Count common incidents</h2><div class="more" id="wbar" hidden></div><div class="strip" id="jump" role="group" aria-label="Subheading" data-a="top"></div><div id="tops"></div><p class="hint" data-i="qn">Tap a line to add 1. Lines at 0 stay out of the report.</p>
+<div class="qb"><button id="qc" type="button" data-i="ca">Clear all</button><button id="qx" type="button"></button><button id="qe" type="button">Edit list</button></div></section>
 <section id="log" aria-labelledby="fh">
 <div id="todo" hidden></div>
 <h2 id="fh">New incident</h2>
@@ -53,7 +55,7 @@
 </section>
 </div>
 <div class="right">
-<div class="seg" id="seg" role="group" aria-label="Incidents or report text" data-a="segg"><button type="button" data-v="l" aria-pressed="true"><span data-i="list">Incidents</span> <span id="cnt"></span></button><button type="button" data-v="t" aria-pressed="false" data-i="segt">Report text</button></div>
+<div class="strip seg" id="seg" role="group" aria-label="Incidents or report text" data-a="segg"><button type="button" data-v="l" aria-pressed="true"><span data-i="list">Incidents</span> <span id="cnt"></span></button><button type="button" data-v="t" aria-pressed="false" data-i="segt">Report text</button></div>
 <div id="warns"></div><div id="bkc" hidden><div><b></b><span></span></div><button type="button" id="bkq" data-i="bcb">Back up</button></div>
 <section id="list" aria-labelledby="lh"><h2 id="lh" class="vh" data-i="list">Incidents</h2>
 <input id="q" type="search" aria-label="Search" data-a="qa" placeholder="Search names, details, regulations" data-p="qp"><div class="chips" id="flt"></div><div id="items"></div></section>

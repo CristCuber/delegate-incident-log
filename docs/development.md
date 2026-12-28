@@ -29,6 +29,7 @@ GitHub Pages serves the files of `main` as they are, so a change is live soon af
 - `sw.js`: saves the page on the device, so that it opens with no connection after the first visit
 - `regs.json`: numbers and texts of the WCA Regulations and Guidelines, made by `update-regs.mjs`
 - `manifest.webmanifest`, `icon-*.png`: the name and icon for a home screen shortcut, which opens in the browser
+- `docs/icon.svg`: the drawing that `icon-*.png` are made from, at 180, 192 and 512 px
 - `src/page.html`, `src/style.css`: the page and its styles
 - `src/js/`: the script, in parts:
 
