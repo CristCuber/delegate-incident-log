@@ -14,6 +14,8 @@ The form also turns off rounds and attempts that the picked event does not have;
 
 On phones and tablets the page has three tabs: Log, Count and Report. On a computer the report stays beside the form. The report shows either the incidents or the report text; the buttons at its top switch between them. On phones and tablets, a line above Copy says whether the text has competitor names. On a phone, the WCA ID, group, time, regulations and follow-up are folded under More.
 
+On Count, each sticker on the black strip is a subheading with its sum: press one to see its lines. Press a line to add 1, or − to take 1 away. The buttons at the bottom clear all counts or those of the open subheading, and Edit list changes subheadings and lines.
+
 A new incident goes into Common Incidents, under the subheading of its topic. Disputed ruling goes into Noteworthy and Conduct into "Send to WIC privately". On a phone, the line above Save shows the place, and Change picks another; a place picked by hand stays, except that Conduct always goes to the WIC.
 
 In the list, incidents set to "Send to WIC privately" are closed until you press Show, since others may see the screen. The earlier incidents of a competitor only say "Private note" for these and for "Keep for myself".
