@@ -81,7 +81,7 @@ async function getX(c,force){
     putP(c,{r:Object.fromEntries((Array.isArray(e)?e:[]).filter(x=>/^\w{1,20}$/.test(x?.id)&&x.rounds?.length).map(x=>[x.id,x.rounds.slice(0,9).map(y=>String(y.format).slice(0,2))]))})};
   const groups=async()=>{const g={};
     if(kids(await get('schedule',3e4)).length){
-      const w=await get('wcif/public',18e4),at={};
+      const w=await get('wcif/version/2',18e4),at={};
       for(const k of kids(w.schedule)){const m=/^(\w{1,20}-r\d)-g(\d{1,3})$/.exec(k.activityCode);if(m)at[k.id]=[m[1],m[2]]}
       for(const x of w.persons||[])for(const a of x.assignments||[])if(a.assignmentCode==='competitor'&&at[a.activityId]
           &&Number.isInteger(x.registrantId))(g[x.registrantId]??={})[at[a.activityId][0]]=at[a.activityId][1];
