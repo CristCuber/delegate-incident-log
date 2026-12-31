@@ -1,3 +1,4 @@
+$('ver').textContent=RELEASE;
 fetch('regs.json').then(r=>r.json()).then(j=>{R=j;RT=Object.fromEntries(j);paint();if($('rq').value)hits()}).catch(()=>{});
 /* opens with no connection */
 if(isSecureContext&&navigator.serviceWorker){

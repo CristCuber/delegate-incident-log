@@ -38,6 +38,7 @@ GitHub Pages serves the files of `main` as they are, so a change is live soon af
 | `helpers.js` | small shared functions |
 | `i18n.js` | every text in Thai and English, and dates |
 | `regs-date.js` | the version of the Regulations, written by `update-regs.mjs` |
+| `version.js` | the version of the page, next to its title. Raise it before every release, and give the commit the same git tag |
 | `data.js` | events, topics, decisions, places and the default subheadings |
 | `store.js` | reading and saving in the browser |
 | `report.js` | the report text, and leaving names out of it |
