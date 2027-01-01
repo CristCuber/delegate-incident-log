@@ -46,6 +46,10 @@ test('the official JSON becomes plain text, with the label of a Guideline', () =
     rule('1a+1', 'An example.', 'EXAMPLE')]), [['1a', 'See Article I & "more", x < 2\'.'], ['1a+1', '[EXAMPLE] An example.']]);
 });
 
+test('a line break in the official JSON becomes a space, so no words run together', () => {
+  assert.deepEqual(convert([rule('10i3', 'Unsolved (DNF).<br>Exception: one<br/>two <br /> three')]), [['10i3', 'Unsolved (DNF). Exception: one two three']]);
+});
+
 test('an unexpected JSON is refused', () => {
   for (const [bad, why] of [
     [{}, /not a list/], [[], /not a list/], [[rule('x', 'Text')], /Not a number/], [[rule('1a', 'One'), rule('1a', 'Two')], /twice/],
@@ -60,6 +64,13 @@ test('the version comes from the page, which must have the same Regulations', ()
   sameNumbers([['1a', ''], ['1a+1', '']], page);
   assert.throws(() => sameNumbers([['1a', '']], page), /1a\+1/);
   assert.throws(() => sameNumbers([['1a', ''], ['1a+1', ''], ['1b', '']], page), /1b/);
+});
+
+test('the old number that the page keeps inside a Guideline for old links does not count', () => {
+  const page = '<li id="1a"></li><li class="x" id="1a+1"><span id="1a+"><a href="#1a+1">1a+1</a>) One</span></li><li id="1a+2"><span id="1a++"></span></li>';
+  sameNumbers([['1a', ''], ['1a+1', ''], ['1a+2', '']], page);
+  assert.throws(() => sameNumbers([['1a', ''], ['1a+', ''], ['1a+1', ''], ['1a+2', '']], page), /1a\+/);
+  assert.throws(() => sameNumbers([['1a', ''], ['1a+1', '']], page), /1a\+2/);
 });
 
 test('the summary tells new, gone, moved and changed apart, and points out the buttons', () => {

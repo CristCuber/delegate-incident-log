@@ -128,4 +128,4 @@ The letters `a` to `e` are the first five subheadings of `TOP` in `data.js`, in 
 
 The script stops and writes nothing when what the WCA sends is not in the form it expects. The JSON does not say its version, so the date comes from the [page with all Regulations](https://www.worldcubeassociation.org/regulations/full/), which must have the same numbers. The page cannot load the JSON by itself, since the WCA does not allow other sites to read it.
 
-Incidents keep only the numbers. An old incident shows the new text of its number, or none when the number is gone, so finish the reports of earlier competitions first. Until 2026 the Guidelines of a Regulation were numbered `1c+`, `1c++`; the draft for 2027 has `1c+1`, `1c+2`. The app takes both.
+Incidents keep only the numbers. An old incident shows the new text of its number, or none when the number is gone, so finish the reports of earlier competitions first. Until 2026 the Guidelines of a Regulation were numbered `1c+`, `1c++`; since January 2, 2027 they are `1c+1`, `1c+2`. The app takes both.

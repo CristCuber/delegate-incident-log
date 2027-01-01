@@ -1,2 +1,2 @@
 /* the version of the Regulations in regs.json. Written by update-regs.mjs */
-const REGS_DATE='2026-04-01';
+const REGS_DATE='2027-01-02';

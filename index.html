@@ -568,9 +568,9 @@ const locale=()=>lang==='th'?'th-TH':'en-GB',when=(t,o={day:'numeric',month:'sho
 const longDate=s=>{const t=new Date(s+'T00:00:00Z'),m=t.toLocaleString(lang==='th'?'th-TH':'en-US',{month:'long',timeZone:'UTC'}),d=t.getUTCDate(),y=t.getUTCFullYear();
   return lang==='th'?`${d} ${m} ${y}`:`${m} ${d}, ${y}`};
 /* the version of the Regulations in regs.json. Written by update-regs.mjs */
-const REGS_DATE='2026-04-01';
+const REGS_DATE='2027-01-02';
 /* the version next to the title. Raise it before every release, and give the commit the same git tag (v1.0) */
-const RELEASE='1.0';
+const RELEASE='1.1';
 const EV=[['333','3x3x3 Cube','3x3'],['222','2x2x2 Cube','2x2'],['444','4x4x4 Cube','4x4'],['555','5x5x5 Cube','5x5'],['666','6x6x6 Cube','6x6'],['777','7x7x7 Cube','7x7'],['333bf','3x3x3 Blindfolded','3BLD'],['333fm','3x3x3 Fewest Moves','FMC'],['333oh','3x3x3 One-Handed','OH'],['clock','Clock','Clock'],['minx','Megaminx','Mega'],['pyram','Pyraminx','Pyra'],['skewb','Skewb','Skewb'],['sq1','Square-1','Sq-1'],['444bf','4x4x4 Blindfolded','4BLD'],['555bf','5x5x5 Blindfolded','5BLD'],['333mbf','3x3x3 Multi-Blind','MBLD'],['fto','Face Turning Octahedron','FTO']];
 const EN=Object.fromEntries(EV.map(e=>[e[0],e[1]]));
 const RD=[['1','1'],['2','2'],['3','3'],['f','Final']],AT=['1','2','3','4','5','E1','E2'];

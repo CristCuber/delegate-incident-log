@@ -16,7 +16,8 @@ const TAGS = ['a', 'b', 'strong', 'i', 'em', 'code', 'span', 'sub', 'sup'];
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-function plain(html, id) {
+function plain(source, id) {
+  const html = source.replace(/<br\s*\/?>/gi, ' ');
   for (const [, tag] of html.matchAll(/<\/?([a-z][a-z0-9]*)/gi))
     if (!TAGS.includes(tag.toLowerCase())) throw new Error(`${id}: does not expect the tag <${tag}>`);
   return html.replace(/<[^>]+>/g, '').replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (all, dec, hex, name) => {
@@ -48,9 +49,10 @@ export function versionOf(page) {
   return `${m[3]}-${String(MONTHS.indexOf(m[1]) + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
 }
 
-/* The JSON and the page can be of two versions for a while after a release: their numbers must be the same */
+/* The JSON and the page can be of two versions for a while after a release: their numbers must be the same.
+   Only list items count: inside a Guideline the page also keeps its number of before 2027 (1c+ in 1c+1), for old links */
 export function sameNumbers(regs, page) {
-  const there = new Set([...page.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]).filter(id => NUMBER.test(id)));
+  const there = new Set([...page.matchAll(/<li\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]).filter(id => NUMBER.test(id)));
   const odd = [...regs.map(r => r[0]).filter(id => !there.delete(id)), ...there];
   if (odd.length) throw new Error(`The JSON and the page do not have the same Regulations. Try again later. For example: ${odd.slice(0, 5).join(', ')}`);
 }
